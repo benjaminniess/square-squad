@@ -4,8 +4,10 @@
   padding: 20px 20px 15px;
   overflow: hidden;
   border: 4px solid color(elm);
+  background-color: color(white);
   color: color(flame);
   font-family: $zen;
+  cursor: pointer;
   font-size: 1.4rem;
   line-height: 1;
   text-transform: uppercase;
@@ -43,5 +45,16 @@
       transform: scaleX(1);
       transform-origin: left center;
     }
+  }
+}
+
+// Main action (play): filled, with the hover bars in flame
+.btn--primary {
+  background-color: color(elm);
+  color: color(white);
+
+  &::before,
+  &::after {
+    background-color: color(flame);
   }
 }

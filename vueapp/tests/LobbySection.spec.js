@@ -54,15 +54,11 @@ describe('LobbySection.vue', () => {
   })
 
   it('should show that current player is admin', () => {
-    expect(wrapper.findAll('ul.players-list li').at(0).text()).toContain(
-      '[Admin]'
-    )
+    expect(wrapper.findAll('ul.players-list li').at(0).find('.tag--admin').exists()).toBe(true)
   })
 
   it('should show that current player is flagged as current player', () => {
-    expect(wrapper.findAll('ul.players-list li').at(0).text()).toContain(
-      '[You]'
-    )
+    expect(wrapper.findAll('ul.players-list li').at(0).find('.tag--you').exists()).toBe(true)
   })
 
   it('should show admin form to the admin player', () => {
@@ -93,15 +89,11 @@ describe('LobbySection.vue', () => {
         gameStatus: 'waiting'
       }
     })
-    expect(wrapper.findAll('ul.players-list li').at(0).text()).not.toContain(
-      '[Admin]'
-    )
+    expect(wrapper.findAll('ul.players-list li').at(0).find('.tag--admin').exists()).toBe(false)
   })
 
   it('should show still that current player is flagged as current player', () => {
-    expect(wrapper.findAll('ul.players-list li').at(0).text()).toContain(
-      '[You]'
-    )
+    expect(wrapper.findAll('ul.players-list li').at(0).find('.tag--you').exists()).toBe(true)
   })
 
   it('should not show admin form to the admin player', () => {

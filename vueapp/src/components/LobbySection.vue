@@ -11,20 +11,31 @@
           :style="{ color: player.color }"
         >
           {{ player.nickname }}
-          <span v-if="player.isAdmin">[Admin]</span>
-          <span v-if="player.id == currentPlayer">[You]</span>
+          <span v-if="player.isAdmin" class="tag tag--admin">Admin</span>
+          <span v-if="player.id == currentPlayer" class="tag tag--you"
+            >You</span
+          >
         </li>
       </ul>
 
-      <div
-        v-if="isAdmin == true"
-        id="admin-section"
-        style="visibility: visible;"
-      >
+      <div v-if="isAdmin == true" id="admin-section">
         <AdminForm />
-        <a class="btn" @click="startGame">play</a>
       </div>
-      <a class="btn" @click="back">back</a>
+      <p v-else class="lobby-waiting">
+        Waiting for the admin to start the game…
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn" @click="back">Back</button>
+        <button
+          v-if="isAdmin == true"
+          type="button"
+          class="btn btn--primary"
+          @click="startGame"
+        >
+          Play
+        </button>
+      </div>
     </div>
   </section>
 </template>

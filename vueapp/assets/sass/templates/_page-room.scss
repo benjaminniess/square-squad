@@ -118,3 +118,10 @@
     }
   }
 }
+
+// The lobby can be taller than the screen (game settings): let it grow
+.lobby-section {
+  height: auto;
+  min-height: calc(100vh - #{$footer-height});
+  padding: 40px 0;
+}
