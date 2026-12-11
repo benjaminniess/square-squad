@@ -4,8 +4,8 @@ const Bonus = require('../bonus');
 class Invincible extends Bonus {
     constructor(params) {
         super(params);
-        this.imgX = 200;
-        this.imgY = 100;
+        this.imgX = 100;
+        this.imgY = 0;
     }
     onTrigger() {
         return new Promise((resolve, reject) => {

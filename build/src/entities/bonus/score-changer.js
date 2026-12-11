@@ -27,7 +27,7 @@ class ScoreChanger extends Bonus {
     getTypes() {
         return {
             p3: {
-                imgX: 300,
+                imgX: 0,
                 imgY: 100,
                 scoreChange: 3
             },
@@ -38,21 +38,21 @@ class ScoreChanger extends Bonus {
             },
             p10: {
                 imgX: 200,
-                imgY: 300,
+                imgY: 100,
                 scoreChange: 10
             },
             m3: {
-                imgX: 200,
-                imgY: 100,
+                imgX: 0,
+                imgY: 200,
                 scoreChange: -3
             },
             m5: {
-                imgX: 0,
-                imgY: 300,
+                imgX: 100,
+                imgY: 200,
                 scoreChange: -5
             },
             m10: {
-                imgX: 0,
+                imgX: 200,
                 imgY: 200,
                 scoreChange: -10
             }

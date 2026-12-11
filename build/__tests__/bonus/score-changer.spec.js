@@ -47,14 +47,14 @@ describe('Score changer bonus tests', () => {
     const combinaisons = [
         {
             number: 4,
-            imgX: 300,
+            imgX: 0,
             imgY: 100,
             scoreChange: 3
         },
         {
             number: 11,
-            imgX: 200,
-            imgY: 100,
+            imgX: 0,
+            imgY: 200,
             scoreChange: -3
         },
         {
@@ -65,19 +65,19 @@ describe('Score changer bonus tests', () => {
         },
         {
             number: 35,
-            imgX: 0,
-            imgY: 300,
+            imgX: 100,
+            imgY: 200,
             scoreChange: -5
         },
         {
             number: 42,
             imgX: 200,
-            imgY: 300,
+            imgY: 100,
             scoreChange: 10
         },
         {
             number: 47,
-            imgX: 0,
+            imgX: 200,
             imgY: 200,
             scoreChange: -10
         }
