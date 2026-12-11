@@ -107,6 +107,9 @@ class PlayersManager {
         this.playersData[playerID].alive = false;
     }
     addPoints(playerID, countPoints) {
+        if (!this.playersData[playerID]) {
+            return;
+        }
         this.playersData[playerID].score += countPoints;
         if (this.playersData[playerID].score < 0) {
             this.playersData[playerID].score = 0;
@@ -185,6 +188,10 @@ class PlayersManager {
         this.playersData[playerID] = playerData;
     }
     uptadePlayerSingleData(playerID, property, value) {
+        // Bonus timers can fire after the player left the game
+        if (!this.playersData[playerID]) {
+            return;
+        }
         this.playersData[playerID][property] = value;
     }
     setPlayerBodyData(playerID, playerData) {

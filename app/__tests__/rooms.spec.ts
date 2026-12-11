@@ -68,8 +68,13 @@ describe('Rooms management - scenario 2', () => {
     expect(rooms.getRoom('the-room-name')).toBeInstanceOf(Room)
   })
 
+  it('keeps a freshly created empty room during the grace period', () => {
+    expect(rooms.deleteEmptyRooms()).toBeFalsy()
+    expect(rooms.getRooms()).toHaveProperty('the-room-name')
+  })
+
   it('returns true after deleting the new room from its slug', () => {
-    expect(rooms.deleteEmptyRooms()).toBeTruthy()
+    expect(rooms.deleteEmptyRooms(0)).toBeTruthy()
   })
 
   it('returns an empty rooms object', () => {

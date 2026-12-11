@@ -31,19 +31,26 @@ class Rooms {
     }
     deleteRoom(roomSlug) {
         if (typeof this.rooms[roomSlug] !== 'undefined') {
+            this.rooms[roomSlug].getGame().destroy();
             delete this.rooms[roomSlug];
             return true;
         }
         return false;
     }
-    deleteEmptyRooms() {
+    /**
+     * @param {number} gracePeriod: ms during which an empty room is kept after
+     * its last activity, so that a creator can join it or a player reload
+     */
+    deleteEmptyRooms(gracePeriod = 30000) {
         let rooms = this.getRooms();
         if (!rooms) {
             return false;
         }
         let hasDeletedRooms = false;
+        const now = Date.now();
         _.forEach(rooms, (room) => {
-            if (room.getPlayers().length <= 0) {
+            if (room.getPlayers().length <= 0 &&
+                now - room.getLastActivity() >= gracePeriod) {
                 this.deleteRoom(room.getSlug());
                 hasDeletedRooms = true;
             }

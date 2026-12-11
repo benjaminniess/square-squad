@@ -14,6 +14,7 @@ class Room {
     adminPlayer;
     game;
     players = [];
+    lastActivity = Date.now();
     constructor(slug, name, io) {
         this.name = name;
         this.slug = slug;
@@ -22,6 +23,12 @@ class Room {
     }
     getName() {
         return this.name;
+    }
+    /**
+     * Last time a player joined or left: empty rooms are deleted a while after
+     */
+    getLastActivity() {
+        return this.lastActivity;
     }
     getSlug() {
         return this.slug;
@@ -82,6 +89,7 @@ class Room {
         });
     }
     refreshPlayers(disconnectedPlayerSocketID = null) {
+        this.lastActivity = Date.now();
         const players = new players_1.Players().getInstance();
         let game = this.getGame();
         let globalRanking = game.getRanking();
@@ -91,6 +99,9 @@ class Room {
         let playersData = game.getPlayersManager().getPlayersData();
         _.forEach(socketClients, (socketID) => {
             let playerObj = players.getPlayer(socketID);
+            if (!playerObj) {
+                return;
+            }
             let globalRankingIndex = _.findIndex(globalRanking, {
                 playerID: socketID
             });

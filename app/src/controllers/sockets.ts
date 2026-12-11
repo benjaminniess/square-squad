@@ -9,6 +9,9 @@ module.exports = function (app: Application, io: Socket) {
   const rooms = new Rooms().getInstance()
   const players = new Players().getInstance()
 
+  // Empty rooms used to be deleted only when someone opened the rooms list
+  setInterval(() => rooms.deleteEmptyRooms(), 30000).unref()
+
   io.on('connection', (socket) => {
     socket.on('update-player-data', (data: any) => {
       if (!data.name || !data.color) {
@@ -143,8 +146,8 @@ module.exports = function (app: Application, io: Socket) {
           socket.leave(roomSlug)
 
           let room = rooms.getRoom(roomSlug)
-          if (_.size(players.getPlayers()) === 0) {
-            rooms.deleteRoom(roomSlug)
+          if (!room) {
+            return
           }
 
           if (room.getAdminPlayer() === socket.id) {
@@ -168,6 +171,11 @@ module.exports = function (app: Application, io: Socket) {
       })
     })
 
+    // Players are tied to a socket: forget them once it is gone
+    socket.on('disconnect', () => {
+      players.deletePlayer(socket.id)
+    })
+
     socket.on('start-game', (data: any) => {
       let room = rooms.getRoom(data.roomSlug)
       if (!room) {
@@ -188,8 +196,16 @@ module.exports = function (app: Application, io: Socket) {
         return
       }
 
-      // first round of the game?
+      // Ignore a second start (double click, every client restarting the
+      // next round...) while a round is already starting or running
       let gameStatus = game.getStatus()
+      if (gameStatus === 'starting' || gameStatus === 'playing') {
+        return
+      }
+
+      game.clearTimers()
+
+      // first round of the game?
       if (gameStatus === 'waiting') {
         let roundsNumber =
           data.roundsNumber &&
@@ -235,16 +251,16 @@ module.exports = function (app: Application, io: Socket) {
         timeleft = parseInt(process.env.COUNTDOWN)
       }
 
-      let countdownTimer = setInterval(function () {
+      let countdownTimer: NodeJS.Timeout = game.addTimer(setInterval(function () {
         if (timeleft <= 0) {
-          clearInterval(countdownTimer)
+          game.clearTimer(countdownTimer)
           game.setStatus('playing')
 
           if (game.getType() === 'countdown') {
             let gameTimeleft = game.getDuration()
-            let gameTimer = setInterval(function () {
+            let gameTimer: NodeJS.Timeout = game.addTimer(setInterval(function () {
               if (gameTimeleft <= 0) {
-                clearInterval(gameTimer)
+                game.clearTimer(gameTimer)
                 game.setStatus('waiting')
               }
 
@@ -253,16 +269,16 @@ module.exports = function (app: Application, io: Socket) {
               })
 
               gameTimeleft -= 1
-            }, 1000)
+            }, 1000))
           } else {
-            let gameTimer = setInterval(function () {
+            let gameTimer: NodeJS.Timeout = game.addTimer(setInterval(function () {
               let countAlive = playersManager.countAlivePlayers()
 
               if (
                 countAlive === 0 ||
                 (countAlive === 1 && playersManager.countPlayers() > 1)
               ) {
-                clearInterval(gameTimer)
+                game.clearTimer(gameTimer)
                 if (countAlive) {
                   _.forEach(
                     playersManager.getPlayersData(),
@@ -297,7 +313,7 @@ module.exports = function (app: Application, io: Socket) {
                   gameStatus: game.getStatus()
                 })
               }
-            }, 1000)
+            }, 1000))
           }
         }
 
@@ -307,7 +323,7 @@ module.exports = function (app: Application, io: Socket) {
         })
 
         timeleft -= 1
-      }, 1000)
+      }, 1000))
     })
 
     socket.on('keyPressed', function (socketData: any) {
@@ -320,8 +336,7 @@ module.exports = function (app: Application, io: Socket) {
         socket.rooms.forEach((roomSlug: string) => {
           if (roomSlug != socket.id) {
             let room = rooms.getRoom(roomSlug)
-            let gameStatus = room.getGame().getStatus()
-            if (room && gameStatus === 'playing') {
+            if (room && room.getGame().getStatus() === 'playing') {
               if (socketData.key == 39) {
                 room
                   .getGame()

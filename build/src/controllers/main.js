@@ -44,7 +44,10 @@ module.exports = function (app, io) {
             let roomGame = room.getGame();
             let status = room.getGame().getStatus();
             if (roomGame && (status === 'playing' || status === 'starting')) {
-                io.to(room.getSlug()).emit('refresh-canvas', roomGame.refreshData());
+                // volatile: a slow client skips frames instead of piling them up in
+                // the server memory (a newer frame comes 10 ms later anyway)
+                io.to(room.getSlug())
+                    .volatile.emit('refresh-canvas', roomGame.refreshData());
             }
         });
         lockedRefresh = false;

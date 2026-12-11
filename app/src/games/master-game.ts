@@ -33,6 +33,7 @@ class MasterGame {
   private obstaclesManager: any
   private playersManager: any
   private roundNumber: number = 3
+  private timers: Set<NodeJS.Timeout> = new Set()
 
   constructor(room: any) {
     if (!room) {
@@ -51,8 +52,13 @@ class MasterGame {
     this.engine.world.gravity.y = 0
     // Matter.Runner needs requestAnimationFrame (browser only) since
     // matter-js 0.20: step the engine ourselves at 60 fps on the server
+    // Only while a round is running: idle rooms cost nothing
     const delta = 1000 / 60
-    this.runner = setInterval(() => Engine.update(this.engine, delta), delta)
+    this.runner = setInterval(() => {
+      if (this.status === 'playing') {
+        Engine.update(this.engine, delta)
+      }
+    }, delta)
     this.runner.unref()
     this.obstaclesManager = new ObstaclesManager(this)
     this.playersManager = new PlayersManager(this)
@@ -275,6 +281,40 @@ class MasterGame {
 
   setStatus(status: string) {
     this.status = status
+  }
+
+  /**
+   * Game timers (countdowns, end of round checks) are registered here so that
+   * a new round or a deleted room can stop them
+   */
+  addTimer(timer: NodeJS.Timeout) {
+    this.timers.add(timer)
+    return timer
+  }
+
+  clearTimer(timer: NodeJS.Timeout) {
+    clearInterval(timer)
+    this.timers.delete(timer)
+  }
+
+  clearTimers() {
+    this.timers.forEach((timer) => clearInterval(timer))
+    this.timers.clear()
+  }
+
+  /**
+   * Stops everything that keeps the game alive, so that a deleted room can be
+   * garbage collected
+   */
+  destroy() {
+    this.clearTimers()
+    clearInterval(this.runner)
+    Matter.Events.off(this.engine)
+    Matter.World.clear(this.engine.world, false)
+    Engine.clear(this.engine)
+    this.eventEmitter.removeAllListeners()
+    this.obstaclesManager.getEventEmmitter().removeAllListeners()
+    this.status = 'destroyed'
   }
 
   // Required method

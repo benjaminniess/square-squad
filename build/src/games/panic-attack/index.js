@@ -55,21 +55,23 @@ class Panick_Attack extends MasterGame {
                 this.getPlayersManager().killPlayer(player.gamePlayerID);
                 this.getRoom().refreshPlayers();
             });
-            Matter.Events.on(this.getEngine(), 'collisionEnd', (event) => {
-                _.forEach(event.pairs, (collisionPair) => {
-                    if (collisionPair.bodyA.enableCustomCollisionManagement === true) {
-                        let targetObstacle = this.getObstaclesManager().getObstacleFromBodyID(collisionPair.bodyA.id);
-                        if (targetObstacle) {
-                            targetObstacle.onCollisionEnd(collisionPair.bodyA, collisionPair.bodyB);
-                        }
+        });
+        // Registered once, next to collisionStart (it used to be added again on
+        // every collision, which leaked listeners and slowed every room down)
+        Matter.Events.on(this.getEngine(), 'collisionEnd', (event) => {
+            _.forEach(event.pairs, (collisionPair) => {
+                if (collisionPair.bodyA.enableCustomCollisionManagement === true) {
+                    let targetObstacle = this.getObstaclesManager().getObstacleFromBodyID(collisionPair.bodyA.id);
+                    if (targetObstacle) {
+                        targetObstacle.onCollisionEnd(collisionPair.bodyA, collisionPair.bodyB);
                     }
-                    if (collisionPair.bodyB.enableCustomCollisionManagement === true) {
-                        let targetObstacle = this.getObstaclesManager().getObstacleFromBodyID(collisionPair.bodyB.id);
-                        if (targetObstacle) {
-                            targetObstacle.onCollisionEnd(collisionPair.bodyB, collisionPair.bodyA);
-                        }
+                }
+                if (collisionPair.bodyB.enableCustomCollisionManagement === true) {
+                    let targetObstacle = this.getObstaclesManager().getObstacleFromBodyID(collisionPair.bodyB.id);
+                    if (targetObstacle) {
+                        targetObstacle.onCollisionEnd(collisionPair.bodyB, collisionPair.bodyA);
                     }
-                });
+                }
             });
         });
     }
@@ -103,22 +105,27 @@ class Panick_Attack extends MasterGame {
                     bonusManager.maybeInitBonus();
                 }
             }
-            _.forEach(playersManager.getPlayersMoves(), (moves, playerID) => {
-                let playerData = playersData[playerID];
-                bonusList.map((bonus) => {
-                    let bonusData = bonus.getData();
-                    if (playerData.x - squareSize / 2 < bonusData.x + bonusData.width &&
+            // Each bonus is checked once: the first alive player on it takes it
+            // (it used to be sent once per player, and could be taken twice)
+            const playerIDs = Object.keys(playersManager.getPlayersMoves());
+            bonusList.forEach((bonus) => {
+                let bonusData = bonus.getData();
+                let takerID = playerIDs.find((playerID) => {
+                    let playerData = playersData[playerID];
+                    return (playerData &&
+                        playerData.alive &&
+                        playerData.x - squareSize / 2 < bonusData.x + bonusData.width &&
                         playerData.x - squareSize / 2 + squareSize > bonusData.x &&
                         playerData.y - squareSize / 2 < bonusData.y + bonusData.height &&
-                        squareSize + playerData.y - squareSize / 2 > bonusData.y) {
-                        playersManager.uptadePlayerSingleData(playerID, 'bonus', bonusData);
-                        bonus.trigger(playerID).then(() => {
-                            playersManager.uptadePlayerSingleData(playerID, 'bonus', null);
-                        });
-                    }
-                    else {
-                        updatedBonus.push(bonusData);
-                    }
+                        squareSize + playerData.y - squareSize / 2 > bonusData.y);
+                });
+                if (!takerID) {
+                    updatedBonus.push(bonusData);
+                    return;
+                }
+                playersManager.uptadePlayerSingleData(takerID, 'bonus', bonusData);
+                bonus.trigger(takerID).then(() => {
+                    playersManager.uptadePlayerSingleData(takerID, 'bonus', null);
                 });
             });
             playersManager.processPlayersRequests();

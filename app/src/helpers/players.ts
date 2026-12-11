@@ -44,6 +44,10 @@ class Players {
     return newPlayer
   }
 
+  deletePlayer(socketID: string) {
+    delete this.players[socketID]
+  }
+
   updatePlayer(socketID: string, playerData: string) {
     if (!this.getPlayer(socketID)) {
       return false

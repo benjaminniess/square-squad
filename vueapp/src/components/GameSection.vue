@@ -65,11 +65,14 @@ export default {
       particlesElement.style.opacity = 0
     }
 
-    this.$store.state.socket.on('start-game-result', (data) => {
+    // Named handlers: socket.off(event) alone would also remove the ones of
+    // the parent Room component
+    this.onStartGameResult = (data) => {
       if (data.success) {
         this.pointsText = null
       }
-    })
+    }
+    socket.on('start-game-result', this.onStartGameResult)
 
     let canvas = document.getElementById('gameCanvas')
     let ctx = canvas ? canvas.getContext('2d') : null
@@ -80,9 +83,29 @@ export default {
     let currentTime = Date.now()
     let blinkOn = true
     let squareSize = 30
-    this.$store.state.socket.on('refresh-canvas', (data) => {
+    // The server sends 100 frames per second: keep the latest one and draw it
+    // at the screen pace, only when a new one came in
+    let latestData = null
+    this.onRefreshCanvas = (data) => {
+      if (Number.isInteger(data.score)) {
+        this.pointsText = data.score
+      }
+      latestData = data
+    }
+    socket.on('refresh-canvas', this.onRefreshCanvas)
+
+    const drawLoop = () => {
+      this.animationFrame = requestAnimationFrame(drawLoop)
+      if (!latestData || !ctx) {
+        return
+      }
+      const data = latestData
+      latestData = null
+
       let canvasWidth = window.innerWidth > 700 ? 700 : window.innerWidth
-      this.canvasWidth = canvasWidth
+      if (this.canvasWidth !== canvasWidth) {
+        this.canvasWidth = canvasWidth
+      }
 
       function rationalize(num) {
         return (num * canvasWidth) / 700
@@ -92,10 +115,6 @@ export default {
       if (loopTime - currentTime > 200) {
         blinkOn = !blinkOn
         currentTime = loopTime
-      }
-
-      if (Number.isInteger(data.score)) {
-        this.pointsText = data.score
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -193,18 +212,20 @@ export default {
           }
         }
       }
-    })
+    }
+    this.animationFrame = requestAnimationFrame(drawLoop)
   },
   unmounted() {
     // Not to have double listener next time the component is mounted
-    this.$store.state.socket.off('refresh-canvas')
+    cancelAnimationFrame(this.animationFrame)
+    this.$store.state.socket.off('refresh-canvas', this.onRefreshCanvas)
 
     window.removeEventListener('keyup', this.keyUpHandler)
     window.removeEventListener('keydown', this.keyDownHandler)
 
     document.getElementById('particles-js').style.opacity = 1
 
-    this.$store.state.socket.off('start-game-result')
+    this.$store.state.socket.off('start-game-result', this.onStartGameResult)
   },
   computed: {
     currentPlayer() {
