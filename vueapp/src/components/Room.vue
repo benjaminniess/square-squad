@@ -11,13 +11,11 @@
     <LobbySection
       v-bind:players="players"
       v-bind:room="room"
-      v-bind:isAdmin="isAdmin"
       v-show="status == 'waiting'"
     ></LobbySection>
     <GameSection
       v-bind:players="players"
       v-bind:room="room"
-      v-bind:isAdmin="isAdmin"
       v-bind:gameData="gameData"
       v-show="status == 'playing'"
     ></GameSection>
@@ -33,11 +31,11 @@
 </template>
 
 <script>
-import LobbySection from './LobbySection'
-import GameSection from './GameSection'
-import RankSection from './RankSection'
-import Logo from './common/Logo'
-import Footer from './common/Footer'
+import LobbySection from './LobbySection.vue'
+import GameSection from './GameSection.vue'
+import RankSection from './RankSection.vue'
+import Logo from './common/Logo.vue'
+import Footer from './common/Footer.vue'
 
 export default {
   name: 'App',
@@ -150,10 +148,10 @@ export default {
       }
     })
   },
-  destroyed() {
+  unmounted() {
     // Not to have double listener next time the component is mounted
     this.$store.state.socket.off('refresh-players')
-    this.$store.state.socket.off('room-joined')
+    this.$store.state.socket.off('room-join-result')
     this.$store.state.socket.off('start-game-result')
     this.$store.state.socket.off('countdown-update')
     this.$store.state.socket.off('in-game-countdown-update')

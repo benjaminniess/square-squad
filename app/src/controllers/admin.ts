@@ -13,7 +13,7 @@ module.exports = function (app: Application, io: Socket) {
 
   rooms.injectIo(io)
 
-  router.get('*', function (req, res, next) {
+  router.use(function (req, res, next) {
     const reject = () => {
       res.setHeader('www-authenticate', 'Basic')
       res.sendStatus(401)

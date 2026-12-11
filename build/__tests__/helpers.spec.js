@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 const helpers = require('../src/helpers/helpers');
 describe('stringToSlug function', () => {
     it('returns a slug from a string', () => {

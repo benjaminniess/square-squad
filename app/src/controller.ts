@@ -1,9 +1,13 @@
 import { Application } from 'express'
 import { Socket } from 'socket.io'
-const glob = require('glob')
+const fs = require('fs')
 const path = require('path')
 
-const controllers = glob.sync(path.join(__dirname, '../src/controllers/*.js'))
+const controllersDir = path.join(__dirname, 'controllers')
+const controllers = fs
+  .readdirSync(controllersDir)
+  .filter((file: string) => file.endsWith('.js'))
+  .map((file: string) => path.join(controllersDir, file))
 
 // Prevent multiple controllers loadings
 let isLoaded = false

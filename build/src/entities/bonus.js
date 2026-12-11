@@ -7,15 +7,17 @@ const helpers = require('../helpers/helpers');
 const { canvasWidth, bonusSize } = require('../config/main');
 const events_1 = __importDefault(require("events"));
 class Bonus {
+    game;
+    isTriggeredState;
+    x = 0;
+    y = 0;
+    eventEmitter = new events_1.default();
+    width = 0;
+    height = 0;
+    playerID = '';
+    imgX = 0;
+    imgY = 0;
     constructor(params) {
-        this.x = 0;
-        this.y = 0;
-        this.eventEmitter = new events_1.default();
-        this.width = 0;
-        this.height = 0;
-        this.playerID = '';
-        this.imgX = 0;
-        this.imgY = 0;
         if (!params) {
             throw new Error('Missing params');
         }
@@ -56,7 +58,15 @@ class Bonus {
         return this.onTrigger();
     }
     getData() {
-        return Object.assign(Object.assign({}, this.getExtraData()), { x: this.x, y: this.y, width: this.width, height: this.height, imgX: this.imgX, imgY: this.imgY });
+        return {
+            ...this.getExtraData(),
+            x: this.x,
+            y: this.y,
+            width: this.width,
+            height: this.height,
+            imgX: this.imgX,
+            imgY: this.imgY
+        };
     }
     onTrigger() { }
     getExtraData() {

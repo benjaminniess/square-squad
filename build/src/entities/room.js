@@ -8,8 +8,13 @@ const games = {
     wolfAndSheeps: require('../games/wolf-and-sheeps')
 };
 class Room {
+    name;
+    slug;
+    io;
+    adminPlayer;
+    game;
+    players = [];
     constructor(slug, name, io) {
-        this.players = [];
         this.name = name;
         this.slug = slug;
         this.io = io;

@@ -28,7 +28,6 @@
             type="color"
             name="playerColor"
             required
-            value="#742a55"
             v-model="playerColor"
           />
         </div>
@@ -46,8 +45,8 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
-import Footer from './common/Footer'
+import Logo from './common/Logo.vue'
+import Footer from './common/Footer.vue'
 
 export default {
   mounted() {
@@ -64,7 +63,7 @@ export default {
       }
     })
   },
-  destroyed() {
+  unmounted() {
     // Not to have double listener next time the component is mounted
     this.$store.state.socket.off('update-player-data-result')
   },

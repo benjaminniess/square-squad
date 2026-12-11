@@ -3,7 +3,8 @@ import express, { Application, Request, Response, NextFunction } from 'express'
 
 // Load dynamic .env file so we can have a static conf for tests
 require('dotenv').config({
-  path: process.env.NODE_ENV ? `.env.${process.env.NODE_ENV}` : '.env'
+  path: process.env.NODE_ENV ? `.env.${process.env.NODE_ENV}` : '.env',
+  quiet: true
 })
 
 // Load new relic agent if env vars are set
@@ -61,7 +62,6 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 })
 
 app.use(express.static(path.join(__dirname, '/../vueapp/dist')))
-app.use(express.static(path.join(__dirname, '/../vueapp/static')))
 
 // Enable server listen only if not in a test env
 if (!process.env.NODE_ENV || process.env.NODE_ENV != 'test') {

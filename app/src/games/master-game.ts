@@ -8,7 +8,6 @@ const { EventEmitter } = require('events')
 const _ = require('lodash')
 
 const Engine = Matter.Engine
-const Runner = Matter.Runner
 const Bodies = Matter.Bodies
 const Composite = Matter.Composite
 
@@ -50,8 +49,11 @@ class MasterGame {
   initEngine() {
     this.engine = Engine.create()
     this.engine.world.gravity.y = 0
-    this.runner = Runner.create()
-    Runner.run(this.runner, this.engine)
+    // Matter.Runner needs requestAnimationFrame (browser only) since
+    // matter-js 0.20: step the engine ourselves at 60 fps on the server
+    const delta = 1000 / 60
+    this.runner = setInterval(() => Engine.update(this.engine, delta), delta)
+    this.runner.unref()
     this.obstaclesManager = new ObstaclesManager(this)
     this.playersManager = new PlayersManager(this)
 

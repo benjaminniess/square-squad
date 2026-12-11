@@ -50,8 +50,8 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
-import Joystick from './common/Joystick'
+import Logo from './common/Logo.vue'
+import Joystick from './common/Joystick.vue'
 
 export default {
   name: 'GameSection',
@@ -195,7 +195,7 @@ export default {
       }
     })
   },
-  destroyed() {
+  unmounted() {
     // Not to have double listener next time the component is mounted
     this.$store.state.socket.off('refresh-canvas')
 
@@ -208,7 +208,7 @@ export default {
   },
   computed: {
     currentPlayer() {
-      return this.$store.state.socket.id
+      return this.$store.state.socketId
     }
   },
   data() {
@@ -218,9 +218,9 @@ export default {
     }
   },
   props: {
-    players: [],
-    room: {},
-    gameData: {}
+    players: { type: Array, default: () => [] },
+    room: { type: Object, default: () => ({}) },
+    gameData: { type: Object, default: () => ({}) }
   },
   components: {
     Logo,

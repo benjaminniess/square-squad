@@ -6,6 +6,10 @@ const ScoreChanger = require('../entities/bonus/score-changer');
 const Invincible = require('../entities/bonus/invincible');
 const _ = require('lodash');
 class BonusManager {
+    bonusList;
+    game;
+    frequency;
+    lastBonusTime;
     constructor(game) {
         this.bonusList = [];
         this.game = game;

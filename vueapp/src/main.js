@@ -1,76 +1,51 @@
-import Vue from 'vue'
-import App from './App'
-import Vuex from 'vuex'
-import VueGtag from 'vue-gtag'
-import VueRouter from 'vue-router'
+import { createApp, markRaw } from 'vue'
+import { createStore } from 'vuex'
+import { createRouter, createWebHistory } from 'vue-router'
+import { io } from 'socket.io-client'
+import App from './App.vue'
 import Home from './components/Home.vue'
 import AboutUs from './components/AboutUs.vue'
 import Room from './components/Room.vue'
 import Rooms from './components/Rooms.vue'
 import Page404 from './components/Page404.vue'
-import { io } from 'socket.io-client'
+import gtag from './gtag'
+import '../assets/sass/main.scss'
 
-const homeUrl =
-  process.env.NODE_ENV === 'development' ? 'http://localhost:8080' : ''
+// The Vite dev server proxies /env and /socket.io to the Node server,
+// so the front always talks to its own origin.
+const homeUrl = ''
 
 /**
- * Async call to the /env url in order to get dynammic vars
+ * Get the dynamic vars (analytics id...) from the server
  */
-function loadEnvData() {
-  return new Promise((resolve, reject) => {
-    const xmlhttp = new XMLHttpRequest()
-    xmlhttp.open('GET', homeUrl + '/env', true)
-    xmlhttp.onload = function (e) {
-      if (xmlhttp.status !== 200 || xmlhttp.readyState !== 4) {
-        reject('loading error.')
-      } else {
-        resolve(JSON.parse(xmlhttp.responseText))
-      }
-    }
-    xmlhttp.send(null)
-  })
+async function loadEnvData() {
+  const response = await fetch(homeUrl + '/env')
+  if (!response.ok) {
+    throw new Error('loading error.')
+  }
+
+  return response.json()
 }
+
 loadEnvData()
-  .then((result) => {
-    bootVueApp(result)
-  })
-  .catch((message) => {
-    alert(message)
+  .then(bootVueApp)
+  .catch((error) => {
+    alert(error.message)
   })
 
 /**
- * Run the Vue app once everyting is loaded
+ * Run the Vue app once everything is loaded
  *
  * @param object envData
  */
 function bootVueApp(envData) {
-  const socket = io(homeUrl, { transports: ['websocket'] })
-  const packageJson = require('../../package.json')
-  Vue.config.productionTip = false
+  // markRaw: the socket must not be wrapped in a reactive proxy
+  const socket = markRaw(io(homeUrl, { transports: ['websocket'] }))
 
-  // Enable analytics if set
-  if (envData.ga_id) {
-    Vue.use(VueGtag, {
-      config: {
-        id: envData.ga_id,
-        params: {
-          send_page_view: false
-        }
-      }
-    })
-  }
-
-  Vue.use(Vuex)
-  Vue.use(VueRouter)
-
-  Vue.prototype.$globalEnv = {
-    version: packageJson.version,
-    homeUrl,
-  }
-
-  const store = new Vuex.Store({
+  const store = createStore({
     state: {
       socket,
+      socketId: null,
       playerData: null,
       gameID: 'panic-attack',
       gameStatus: 'waiting',
@@ -81,6 +56,9 @@ function bootVueApp(envData) {
       }
     },
     mutations: {
+      updateSocketId(state, socketId) {
+        state.socketId = socketId
+      },
       updatePlayerData(state, playerData) {
         state.playerData = playerData
       },
@@ -93,35 +71,34 @@ function bootVueApp(envData) {
     }
   })
 
-  const router = new VueRouter({
-    mode: 'history',
+  // Keep the socket id reactive (it changes on every reconnection)
+  socket.on('connect', () => store.commit('updateSocketId', socket.id))
+  socket.on('disconnect', () => store.commit('updateSocketId', null))
+
+  const router = createRouter({
+    history: createWebHistory(),
     routes: [
-      {
-        path: '/',
-        component: Home
-      },
-      {
-        path: '/rooms',
-        component: Rooms
-      },
-      {
-        path: '/rooms/:id',
-        component: Room
-      },
-      {
-        path: '/about-us',
-        component: AboutUs
-      },
-      {
-        path: '*',
-        component: Page404
-      }
+      { path: '/', component: Home },
+      { path: '/rooms', component: Rooms },
+      { path: '/rooms/:id', component: Room },
+      { path: '/about-us', component: AboutUs },
+      { path: '/:pathMatch(.*)*', component: Page404 }
     ]
   })
 
-  new Vue({
-    router,
-    store,
-    render: (h) => h(App)
-  }).$mount('#app')
+  const app = createApp(App)
+
+  app.config.globalProperties.$globalEnv = {
+    version: __APP_VERSION__,
+    homeUrl
+  }
+
+  // Enable analytics if set
+  if (envData.ga_id) {
+    app.use(gtag, { id: envData.ga_id })
+  }
+
+  app.use(store)
+  app.use(router)
+  app.mount('#app')
 }

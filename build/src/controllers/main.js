@@ -21,7 +21,7 @@ module.exports = function (app, io) {
             ga_id: process.env.GA_ID
         }));
     });
-    const publicPages = ['/about-us', '/rooms/*'];
+    const publicPages = ['/about-us', '/rooms/*slug'];
     _.forEach(publicPages, (pageEndpoint) => {
         router.get(pageEndpoint, function (req, res, next) {
             res.sendFile(appRoot + '/vueapp/dist/index.html');
@@ -30,7 +30,7 @@ module.exports = function (app, io) {
     /**
      * Redirect everything to vueapp
      */
-    router.get('*', function (req, res, next) {
+    router.get('/*path', function (req, res, next) {
         res.status(404).sendFile(appRoot + '/vueapp/dist/index.html');
     });
     setInterval(refreshData, 10);

@@ -9,25 +9,31 @@ const Matter = require('matter-js');
 const { EventEmitter } = require('events');
 const _ = require('lodash');
 const Engine = Matter.Engine;
-const Runner = Matter.Runner;
 const Bodies = Matter.Bodies;
 const Composite = Matter.Composite;
 class MasterGame {
+    speed = 6;
+    score = 0;
+    duration = 30;
+    playersData = {};
+    playersMoves = {};
+    status = 'waiting';
+    type = 'countdown';
+    room;
+    ranking = [];
+    lastRoundRanking = [];
+    lastWinner = {};
+    totalRounds = 3;
+    bonusFrequency = 5;
+    bonusManager;
+    eventEmitter;
+    slug = '';
+    engine;
+    runner;
+    obstaclesManager;
+    playersManager;
+    roundNumber = 3;
     constructor(room) {
-        this.speed = 6;
-        this.score = 0;
-        this.duration = 30;
-        this.playersData = {};
-        this.playersMoves = {};
-        this.status = 'waiting';
-        this.type = 'countdown';
-        this.ranking = [];
-        this.lastRoundRanking = [];
-        this.lastWinner = {};
-        this.totalRounds = 3;
-        this.bonusFrequency = 5;
-        this.slug = '';
-        this.roundNumber = 3;
         if (!room) {
             throw new Error('Missing room');
         }
@@ -39,8 +45,11 @@ class MasterGame {
     initEngine() {
         this.engine = Engine.create();
         this.engine.world.gravity.y = 0;
-        this.runner = Runner.create();
-        Runner.run(this.runner, this.engine);
+        // Matter.Runner needs requestAnimationFrame (browser only) since
+        // matter-js 0.20: step the engine ourselves at 60 fps on the server
+        const delta = 1000 / 60;
+        this.runner = setInterval(() => Engine.update(this.engine, delta), delta);
+        this.runner.unref();
         this.obstaclesManager = new ObstaclesManager(this);
         this.playersManager = new PlayersManager(this);
         Composite.add(this.engine.world, [

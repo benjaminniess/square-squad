@@ -1,3 +1,5 @@
+@use 'sass:math';
+
 // Manage colors
 @function color($color, $saturate: null, $luminosity: null, $alpha: null) {
   @each $id, $h, $s, $l, $a in $colors {
@@ -9,7 +11,7 @@
 
 // Letter spacing same unit as XD or Photoshop
 @function letter-spacing($spacing) {
-  @return ($spacing / 1000) * 1em;
+  @return math.div($spacing, 1000) * 1em;
 }
 
 /// Slightly lighten a color

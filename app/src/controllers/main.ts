@@ -27,7 +27,7 @@ module.exports = function (app: Application, io: Socket) {
     )
   })
 
-  const publicPages = ['/about-us', '/rooms/*']
+  const publicPages = ['/about-us', '/rooms/*slug']
 
   _.forEach(publicPages, (pageEndpoint: any) => {
     router.get(pageEndpoint, function (req, res, next) {
@@ -38,7 +38,7 @@ module.exports = function (app: Application, io: Socket) {
   /**
    * Redirect everything to vueapp
    */
-  router.get('*', function (req, res, next) {
+  router.get('/*path', function (req, res, next) {
     res.status(404).sendFile(appRoot + '/vueapp/dist/index.html')
   })
 

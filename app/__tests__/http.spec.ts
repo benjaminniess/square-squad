@@ -7,9 +7,9 @@ describe('GET /', () => {
     expect(response.status).toBe(200)
   })
 
-  it('render the HP content with the <div id=app></div> block', async () => {
+  it('render the HP content with the <div id="app"></div> block', async () => {
     const response = await request(app).get('/')
-    expect(response.text).toContain('<div id=app></div>')
+    expect(response.text).toContain('<div id="app"></div>')
   })
 })
 
@@ -52,9 +52,9 @@ describe('GET /about-us', () => {
     expect(response.status).toBe(200)
   })
 
-  it('render the about page content with the <div id=app></div> block', async () => {
+  it('render the about page content with the <div id="app"></div> block', async () => {
     const response = await request(app).get('/about-us')
-    expect(response.text).toContain('<div id=app></div>')
+    expect(response.text).toContain('<div id="app"></div>')
   })
 })
 
@@ -78,9 +78,9 @@ describe('GET /rooms/{room-slug)', () => {
     expect(response.status).toBe(200)
   })
 
-  it('render the single room page content with the <div id=app></div> block', async () => {
+  it('render the single room page content with the <div id="app"></div> block', async () => {
     const response = await request(app).get('/rooms/room-slug')
-    expect(response.text).toContain('<div id=app></div>')
+    expect(response.text).toContain('<div id="app"></div>')
   })
 })
 

@@ -2,6 +2,10 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Player = void 0;
 class Player {
+    socketID;
+    nickName;
+    color;
+    isSpectatorVal;
     constructor(socketID) {
         this.socketID = socketID;
         this.nickName = '';

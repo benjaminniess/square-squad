@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Players = void 0;
 const player_1 = require("../entities/player");
 class Players {
+    players;
+    static instance;
     constructor() {
         if (!Players.instance) {
             Players.instance = this;

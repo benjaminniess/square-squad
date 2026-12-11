@@ -4,6 +4,11 @@ const Matter = require('matter-js');
 const Config = require('../config/main');
 const _ = require('lodash');
 class PlayersManager {
+    compositeObj;
+    playersData;
+    playersMoves;
+    game;
+    speed;
     constructor(game) {
         this.compositeObj = Matter.Composite.create({ label: 'players' });
         this.playersData = {};

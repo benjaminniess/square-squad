@@ -7,14 +7,15 @@ const path_1 = __importDefault(require("path"));
 const express_1 = __importDefault(require("express"));
 // Load dynamic .env file so we can have a static conf for tests
 require('dotenv').config({
-    path: process.env.NODE_ENV ? `.env.${process.env.NODE_ENV}` : '.env'
+    path: process.env.NODE_ENV ? `.env.${process.env.NODE_ENV}` : '.env',
+    quiet: true
 });
 // Load new relic agent if env vars are set
 if (process.env.ENABLE_NEW_RELIC_AGENT &&
     process.env.ENABLE_NEW_RELIC_AGENT === 'true') {
     require('newrelic');
 }
-const app = express_1.default();
+const app = (0, express_1.default)();
 const cors = require('cors');
 // Allow vue app to access node from localhost:1080
 let corsOption = {};
@@ -48,7 +49,6 @@ app.use((req, res, next) => {
     next();
 });
 app.use(express_1.default.static(path_1.default.join(__dirname, '/../vueapp/dist')));
-app.use(express_1.default.static(path_1.default.join(__dirname, '/../vueapp/static')));
 // Enable server listen only if not in a test env
 if (!process.env.NODE_ENV || process.env.NODE_ENV != 'test') {
     const PORT = process.env.PORT || 8080;

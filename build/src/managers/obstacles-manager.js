@@ -14,8 +14,14 @@ const SpaceInvaders = require('../entities/obstacles/space-invaders');
 const Ball = require('../entities/obstacles/ball');
 const _ = require('lodash');
 class ObstaclesManager {
+    obstacles;
+    level;
+    game;
+    compositeObj;
+    eventEmitter;
+    walls;
+    startLevel = 1;
     constructor(game) {
-        this.startLevel = 1;
         this.obstacles = [];
         this.level = 0;
         this.game = game;

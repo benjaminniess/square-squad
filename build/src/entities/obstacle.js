@@ -8,10 +8,13 @@ const Composite = Matter.Composite;
 const _ = require('lodash');
 const events_1 = __importDefault(require("events"));
 class Obstacle {
+    level = 1;
+    speedMultiplicator = 1;
+    bodies = [];
+    params;
+    eventEmitter;
+    compositeObj;
     constructor(params) {
-        this.level = 1;
-        this.speedMultiplicator = 1;
-        this.bodies = [];
         this.level = params.level ? params.level : 1;
         this.speedMultiplicator = params.speedMultiplicator
             ? params.speedMultiplicator

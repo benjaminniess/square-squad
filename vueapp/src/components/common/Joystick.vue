@@ -46,6 +46,7 @@
 </template>
 <script>
 export default {
+  emits: ['change', 'release'],
   props: {
     color: {
       type: String,

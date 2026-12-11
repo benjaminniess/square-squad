@@ -1,41 +1,42 @@
 {
   "name": "square-squad-reloaded",
-  "version": "1.2.9",
+  "version": "2.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "start": "node build/index.js",
-    "dev": "nodemon build/index.js",
-    "startvue": "cd vueapp && npm start",
-    "build": "npm i && tsc && cd vueapp && npm i && npm run build",
-    "inspect": "nodemon build/index.js --inspect",
-    "watch": "npx gulpfile.js",
-    "test": "jest --watch --NODE_ENV=test"
+    "dev": "tsc && concurrently -k -n tsc,server,front -c blue,green,magenta \"tsc -w --preserveWatchOutput\" \"node --watch-path=build build/index.js\" \"npm --prefix vueapp run dev\"",
+    "dev:server": "tsc && concurrently -k -n tsc,server \"tsc -w --preserveWatchOutput\" \"node --watch-path=build build/index.js\"",
+    "startvue": "npm --prefix vueapp run dev",
+    "build": "npm i && tsc && npm --prefix vueapp i && npm --prefix vueapp run build",
+    "test": "tsc && NODE_ENV=test jest --forceExit",
+    "test:watch": "NODE_ENV=test jest --watch"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "app-root-path": "^3.0.0",
-    "cors": "^2.8.5",
-    "dotenv": "^8.6.0",
-    "express": "^4.17.1",
-    "glob": "^7.1.7",
-    "lodash": "^4.17.21",
-    "matter-js": "^0.17.1",
-    "newrelic": "^7.5.2",
-    "socket.io": "^3.1.2",
-    "validator": "^13.6.0"
+    "app-root-path": "^3.1.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "lodash": "^4.18.1",
+    "matter-js": "^0.20.0",
+    "newrelic": "^14.14.0",
+    "socket.io": "^4.8.4",
+    "validator": "^13.15.35"
   },
   "devDependencies": {
-    "@types/express": "^4.17.13",
-    "@types/jest": "^27.0.1",
-    "@types/node": "^16.6.1",
-    "jest": "^27.0.6",
-    "mock-socket": "^9.0.3",
-    "socket.io-client": "^4.1.3",
-    "supertest": "^6.1.4",
-    "ts-jest": "^27.0.4",
-    "ts-node": "^10.2.0",
-    "typescript": "^4.3.5"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/lodash": "^4.17.28",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "jest": "^30.5.2",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

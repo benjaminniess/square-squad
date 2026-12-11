@@ -2,6 +2,7 @@
 /**
  * Specific tests for score changer bonus
  */
+Object.defineProperty(exports, "__esModule", { value: true });
 const ScoreChanger = require('../../src/entities/bonus/score-changer');
 const mockedParams = {
     game: {

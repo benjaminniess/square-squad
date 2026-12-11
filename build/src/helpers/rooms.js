@@ -5,8 +5,10 @@ const room_1 = require("../entities/room");
 const helpers = require('../helpers/helpers');
 const _ = require('lodash');
 class Rooms {
+    static instance;
+    rooms;
+    io = null;
     constructor() {
-        this.io = null;
         if (!Rooms.instance) {
             Rooms.instance = this;
             this.rooms = {};

@@ -51,8 +51,8 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
-import Footer from './common/Footer'
+import Logo from './common/Logo.vue'
+import Footer from './common/Footer.vue'
 export default {
   name: 'RankSection',
   computed: {
@@ -92,10 +92,10 @@ export default {
     }
   },
   props: {
-    room: {},
-    ranking: [],
-    players: {},
-    gameIsOver: false
+    room: { type: Object, default: () => ({}) },
+    ranking: { type: [Object, Array], default: () => [] },
+    players: { type: Array, default: () => [] },
+    gameIsOver: { type: Boolean, default: false }
   },
   components: {
     Logo,

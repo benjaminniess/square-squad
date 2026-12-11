@@ -17,8 +17,8 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
-import Footer from './common/Footer'
+import Logo from './common/Logo.vue'
+import Footer from './common/Footer.vue'
 
 export default {
   name: 'Page404',

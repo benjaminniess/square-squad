@@ -70,8 +70,8 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
-import Footer from './common/Footer'
+import Logo from './common/Logo.vue'
+import Footer from './common/Footer.vue'
 export default {
   name: 'Rooms',
   data() {
@@ -122,7 +122,7 @@ export default {
     // First refresh everytime the rooms view is mounted
     this.refreshRooms()
   },
-  destroyed() {
+  unmounted() {
     this.$store.state.socket.off('rooms-refresh-result')
     this.$store.state.socket.off('rooms-create-result')
   },

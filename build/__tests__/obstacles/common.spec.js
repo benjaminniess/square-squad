@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 /**
  * A generic tests group for all obstacles (extending from Obstacle class)
  */

@@ -4,33 +4,31 @@
 
 ## :building_construction: Local Setup
 
+Requires Node.js 20 or later.
+
 ```bash
-# install server dependencies and build files for both back-end and front-end
+# install the dependencies and build both the back end and the front end
 npm run build
 
-# start the server side at localhost:8080 with hot reload. Use npm start for clasic load
+# copy the default configuration
+cp .env_example .env
 
+# start everything with hot reload: TypeScript watcher, Node server (localhost:8080)
+# and Vite front end (localhost:1080, proxies /env and /socket.io to the server)
 npm run dev
-
-# serve the front end site at localhost:1080
-
-npm run startvue
-
-# run the typescript watch system
-
-tsc -w
-
 ```
 
-> You can now access the front-end app on localhost:1080
+> You can now play on localhost:1080
+
+To run the built version only (as in production): `npm start`, then open localhost:8080.
 
 ## :test_tube: Tests command
 
-To test the back end
+To test the back end (compiles first, then runs Jest on `build/__tests__`)
 
 `npm test`
 
-To test the front-end
+To test the front end (Vitest)
 
 `cd vueapp && npm test`
 
@@ -51,6 +49,13 @@ ADMIN_PASSWORD: The password to access the /admin view
 ```
 
 ## Changelog
+
+### :package: 2.0.0 - 2026-12-11
+
+- :arrow_up: Front end migrated to Vue 3, Vite, vue-router and Vuex 4, Sass compiled by Vite (no more webpack/gulp)
+- :arrow_up: Back end on TypeScript 7, Express 5, socket.io 4.8, matter-js 0.20 and Jest 30
+- :test_tube: Front-end tests moved to Vitest
+- :rocket: `npm run dev` starts the server, the TypeScript watcher and the front end together
 
 ### :package: 1.2.9 - 2021-08-16
 

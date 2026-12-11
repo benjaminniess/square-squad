@@ -13,7 +13,7 @@ module.exports = function (app, io) {
     const rooms = new rooms_1.Rooms().getInstance();
     const players = new players_1.Players().getInstance();
     rooms.injectIo(io);
-    router.get('*', function (req, res, next) {
+    router.use(function (req, res, next) {
         const reject = () => {
             res.setHeader('www-authenticate', 'Basic');
             res.sendStatus(401);

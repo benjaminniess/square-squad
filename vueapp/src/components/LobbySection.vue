@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import Logo from './common/Logo'
+import Logo from './common/Logo.vue'
 import AdminForm from './games/panic-attack/AdminForm.vue'
 
 export default {
@@ -47,8 +47,8 @@ export default {
     }
   },
   props: {
-    players: [],
-    room: {}
+    players: { type: Array, default: () => [] },
+    room: { type: Object, default: () => ({}) }
   },
   computed: {
     isAdmin() {
@@ -62,7 +62,7 @@ export default {
       return isAdmin
     },
     currentPlayer() {
-      return this.$store.state.socket.id
+      return this.$store.state.socketId
     }
   },
   methods: {
