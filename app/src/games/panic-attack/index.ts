@@ -169,8 +169,10 @@ class Panick_Attack extends MasterGame {
           return
         }
 
-        playersManager.uptadePlayerSingleData(takerID, 'bonus', bonusData)
-        bonus.trigger(takerID).then(() => {
+        // Trigger first: a mystery box only knows what it is once taken
+        let triggered = bonus.trigger(takerID)
+        playersManager.uptadePlayerSingleData(takerID, 'bonus', bonus.getData())
+        triggered.then(() => {
           playersManager.uptadePlayerSingleData(takerID, 'bonus', null)
         })
       })
@@ -183,6 +185,7 @@ class Panick_Attack extends MasterGame {
       obstacles: obstacleManager.getObstaclesParts(),
       debugBodies: this.getDebugBodies(),
       bonusList: updatedBonus,
+      effects: this.getVisualEffects(),
       score: increasePoints > 0 ? increasePoints - 1 : null
     }
   }

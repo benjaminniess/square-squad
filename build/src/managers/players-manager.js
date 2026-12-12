@@ -68,19 +68,26 @@ class PlayersManager {
     processPlayersRequests() {
         let playersMoves = this.getPlayersMoveRequests();
         _.forEach(this.getPlayersPhysicalData(), (compositePlayer) => {
-            if (playersMoves[compositePlayer.gamePlayerID]) {
+            let playerID = compositePlayer.gamePlayerID;
+            if (playersMoves[playerID]) {
+                let playerData = this.playersData[playerID];
+                // Ice: the square slides (little friction) but pushes less, so its
+                // top speed stays close to the normal one
+                let onIce = this.hasEffect(playerID, 'ice');
+                compositePlayer.frictionAir = onIce ? 0.05 : 0.25;
+                let factor = playerData.speedMultiplicator;
+                if (onIce) {
+                    factor *= 0.25;
+                }
+                if (this.hasEffect(playerID, 'heavy')) {
+                    factor *= 0.5;
+                }
                 Matter.Body.applyForce(compositePlayer, compositePlayer.position, {
-                    x: ((playersMoves[compositePlayer.gamePlayerID].x * this.speed) /
-                        1700) *
-                        this.playersData[compositePlayer.gamePlayerID].speedMultiplicator,
-                    y: ((playersMoves[compositePlayer.gamePlayerID].y * this.speed) /
-                        1700) *
-                        this.playersData[compositePlayer.gamePlayerID].speedMultiplicator
+                    x: ((playersMoves[playerID].x * this.speed) / 1700) * factor,
+                    y: ((playersMoves[playerID].y * this.speed) / 1700) * factor
                 });
-                this.playersData[compositePlayer.gamePlayerID].x =
-                    compositePlayer.position.x;
-                this.playersData[compositePlayer.gamePlayerID].y =
-                    compositePlayer.position.y;
+                playerData.x = compositePlayer.position.x;
+                playerData.y = compositePlayer.position.y;
             }
         });
     }
@@ -95,10 +102,35 @@ class PlayersManager {
             color: playerSession.color,
             bonus: null,
             bonusBlinking: false,
-            catchable: true
+            catchable: true,
+            // Effects put on the player by others (ice, heavy, fog): how many are
+            // running, as two of the same can overlap
+            effects: {}
         };
         this.resetPlayersPositions();
         this.resetTouches(playerSession.id);
+    }
+    /**
+     * Puts an effect on a player for a given time
+     */
+    addEffect(playerID, effect, duration) {
+        let playerData = this.playersData[playerID];
+        if (!playerData || !playerData.alive) {
+            return;
+        }
+        playerData.effects[effect] = (playerData.effects[effect] || 0) + 1;
+        // Keep the object: if a new round starts meanwhile, the player gets a new
+        // one with no effect and this timer only cleans the old one
+        setTimeout(() => {
+            playerData.effects[effect]--;
+            if (playerData.effects[effect] <= 0) {
+                delete playerData.effects[effect];
+            }
+        }, duration);
+    }
+    hasEffect(playerID, effect) {
+        let playerData = this.playersData[playerID];
+        return !!(playerData && playerData.effects && playerData.effects[effect]);
     }
     killPlayer(playerID) {
         if (!this.playersData[playerID]) {

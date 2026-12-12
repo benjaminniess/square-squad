@@ -34,6 +34,7 @@ class MasterGame {
   private playersManager: any
   private roundNumber: number = 3
   private timers: Set<NodeJS.Timeout> = new Set()
+  private visualEffects: any[] = []
 
   constructor(room: any) {
     if (!room) {
@@ -281,6 +282,30 @@ class MasterGame {
 
   setStatus(status: string) {
     this.status = status
+  }
+
+  /**
+   * Short animations drawn by the front (a shockwave ring...)
+   */
+  addVisualEffect(type: string, x: number, y: number, duration: number) {
+    this.visualEffects.push({ type, x, y, start: Date.now(), duration })
+  }
+
+  /**
+   * Running visual effects, with their progress from 0 to 1
+   */
+  getVisualEffects() {
+    const now = Date.now()
+    this.visualEffects = this.visualEffects.filter(
+      (effect: any) => now - effect.start < effect.duration
+    )
+
+    return this.visualEffects.map((effect: any) => ({
+      type: effect.type,
+      x: effect.x,
+      y: effect.y,
+      progress: (now - effect.start) / effect.duration
+    }))
   }
 
   /**

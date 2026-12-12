@@ -3,16 +3,19 @@
  *
  *   node scripts/bonus-sprite.mjs
  *
- * Every bonus is a 100x100 tile in a 300x300 sheet. The server sends the
+ * Every bonus is a 100x100 tile in a 300x500 sheet. The server sends the
  * tile position (imgX, imgY) and the front draws that part of the sheet.
  *
  *            x=0        x=100      x=200
  *   y=0      speed      shield     slow (not used yet)
  *   y=100    +3         +5         +10
  *   y=200    -3         -5         -10
+ *   y=300    ice        heavy      fog
+ *   y=400    shockwave  mystery
  *
  * Icons are made of blocks, like the letters of the logo. Border colour
- * tells the bonus family: green = power, yellow = points, red = penalty.
+ * tells the bonus family: green = power, yellow = points, red = penalty,
+ * violet = mystery.
  */
 import { writeFileSync } from 'node:fs'
 
@@ -21,6 +24,7 @@ const C = {
   red: '#de5649',
   green: '#64a069',
   yellow: '#edb035',
+  violet: '#8e5ea2',
   white: '#ffffff'
 }
 
@@ -86,6 +90,33 @@ const slow = () =>
   rect(46, 38, 8, 6, C.yellow) +
   rect(38, 62, 24, 8, C.yellow)
 
+// A block snowflake
+const ice = () =>
+  blocks(['X..X..X', '.X.X.X.', '..XXX..', 'XXX.XXX', '..XXX..', '.X.X.X.', 'X..X..X'], 22, 22, 8, C.teal) +
+  rect(46, 46, 8, 8, C.yellow)
+
+// A block kettlebell
+const heavy = () =>
+  blocks(['..XXX..', '.X...X.', '.X...X.', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', '.XXXXX.'], 22, 22, 8, C.teal) +
+  rect(30, 54, 40, 8, C.yellow)
+
+// A block cloud over fog stripes
+const fog = () =>
+  blocks(['...XX...', '.XXXXXX.', 'XXXXXXXX'], 18, 22, 8, C.teal) +
+  rect(26, 54, 48, 8, C.yellow) +
+  rect(18, 66, 40, 8, C.teal) +
+  rect(42, 78, 40, 4, C.teal)
+
+// Rings around a square
+const shockwave = () =>
+  blocks(['XX..X..XX', 'X.......X', '..XXXXX..', '..X...X..', 'X.X...X.X', '..X...X..', '..XXXXX..', 'X.......X', 'XX..X..XX'], 14, 14, 8, C.teal) +
+  rect(46, 46, 8, 8, C.yellow)
+
+// A block question mark
+const mystery = () =>
+  blocks(['.XXX.', 'X...X', '....X', '..XX.', '..X..', '.....'], 30, 18, 9, C.teal) +
+  rect(48, 72, 9, 9, C.yellow)
+
 const tiles = [
   tile(0, 0, C.green, speed()),
   tile(100, 0, C.green, shield()),
@@ -95,10 +126,15 @@ const tiles = [
   tile(200, 100, C.yellow, score(10)),
   tile(0, 200, C.red, score(-3)),
   tile(100, 200, C.red, score(-5)),
-  tile(200, 200, C.red, score(-10))
+  tile(200, 200, C.red, score(-10)),
+  tile(0, 300, C.green, ice()),
+  tile(100, 300, C.green, heavy()),
+  tile(200, 300, C.green, fog()),
+  tile(0, 400, C.green, shockwave()),
+  tile(100, 400, C.violet, mystery())
 ]
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" shape-rendering="crispEdges">${tiles.join('')}</svg>\n`
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="500" viewBox="0 0 300 500" shape-rendering="crispEdges">${tiles.join('')}</svg>\n`
 
 const target = new URL('../vueapp/public/assets/images/bonus.svg', import.meta.url)
 writeFileSync(target, svg)

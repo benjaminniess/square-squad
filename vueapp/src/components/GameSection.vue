@@ -83,6 +83,12 @@ export default {
     let currentTime = Date.now()
     let blinkOn = true
     let squareSize = 30
+    // Sprite tiles of the effects other players can put on you
+    const effectTiles = {
+      ice: { imgX: 0, imgY: 300 },
+      heavy: { imgX: 100, imgY: 300 },
+      fog: { imgX: 200, imgY: 300 }
+    }
     // The server sends 100 frames per second: keep the latest one and draw it
     // at the screen pace, only when a new one came in
     let latestData = null
@@ -199,6 +205,39 @@ export default {
             ctx.fill()
             ctx.closePath()
           }
+
+          // Effects put on this player by others: small icons above it
+          const effects = Object.keys(player.effects || {})
+          if (effects.includes('ice')) {
+            ctx.strokeStyle = '#8fd8ea'
+            ctx.lineWidth = rationalize(4)
+            ctx.strokeRect(
+              rationalize(player.x - squareSize / 2),
+              rationalize(player.y - squareSize / 2),
+              rationalize(squareSize),
+              rationalize(squareSize)
+            )
+          }
+          effects.forEach((effect, i) => {
+            const effectTile = effectTiles[effect]
+            if (!effectTile) {
+              return
+            }
+            const size = 16
+            ctx.drawImage(
+              bonusImage,
+              effectTile.imgX,
+              effectTile.imgY,
+              100,
+              100,
+              rationalize(
+                player.x - (effects.length * (size + 2)) / 2 + i * (size + 2)
+              ),
+              rationalize(player.y - squareSize / 2 - size - 4),
+              rationalize(size),
+              rationalize(size)
+            )
+          })
         } else {
           if (key === this.currentPlayer) {
             ctx.font = "30px 'Zen Dots', cursive"
@@ -211,6 +250,45 @@ export default {
             )
           }
         }
+      }
+
+      // Shockwave: a ring growing from where the bonus was taken
+      ;(data.effects || []).forEach((effect) => {
+        if (effect.type !== 'shockwave') {
+          return
+        }
+        ctx.beginPath()
+        ctx.strokeStyle = `rgba(30, 146, 148, ${1 - effect.progress})`
+        ctx.lineWidth = rationalize(8)
+        ctx.arc(
+          rationalize(effect.x),
+          rationalize(effect.y),
+          rationalize(20 + effect.progress * 200),
+          0,
+          Math.PI * 2
+        )
+        ctx.stroke()
+        ctx.closePath()
+      })
+
+      // Fog: you only see a circle around your own square
+      const me = data.players[this.currentPlayer]
+      if (me && me.alive && me.effects && me.effects.fog) {
+        ctx.beginPath()
+        ctx.rect(0, 0, canvas.width, canvas.height)
+        // Drawn the other way round: the circle becomes a hole in the fog
+        ctx.moveTo(rationalize(me.x + 90), rationalize(me.y))
+        ctx.arc(
+          rationalize(me.x),
+          rationalize(me.y),
+          rationalize(90),
+          0,
+          Math.PI * 2,
+          true
+        )
+        ctx.fillStyle = 'rgba(40, 52, 58, 0.97)'
+        ctx.fill()
+        ctx.closePath()
       }
     }
     this.animationFrame = requestAnimationFrame(drawLoop)

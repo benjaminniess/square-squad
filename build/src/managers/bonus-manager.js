@@ -1,9 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const helpers = require('../helpers/helpers');
-const Speed = require('../entities/bonus/speed');
-const ScoreChanger = require('../entities/bonus/score-changer');
-const Invincible = require('../entities/bonus/invincible');
+const Mystery = require('../entities/bonus/mystery');
 const _ = require('lodash');
 class BonusManager {
     bonusList;
@@ -45,21 +43,10 @@ class BonusManager {
         }
     }
     initBonus(params = {}) {
-        let bonusID = helpers.getRandomInt(1, 4);
         params.game = this.getGame();
-        switch (bonusID) {
-            case 1:
-                this.bonusList.push(new Speed(params));
-                break;
-            case 2:
-                this.bonusList.push(new ScoreChanger(params));
-                break;
-            case 3:
-                this.bonusList.push(new Invincible(params));
-                break;
-            default:
-                break;
-        }
+        // One bonus out of 8 is a mystery box
+        const BonusClass = helpers.getRandomInt(1, 9) === 1 ? Mystery : Mystery.pickBonus();
+        this.bonusList.push(new BonusClass(params));
     }
     getActiveBonus() {
         let activeBonus = [];

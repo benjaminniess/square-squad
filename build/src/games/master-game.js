@@ -34,6 +34,7 @@ class MasterGame {
     playersManager;
     roundNumber = 3;
     timers = new Set();
+    visualEffects = [];
     constructor(room) {
         if (!room) {
             throw new Error('Missing room');
@@ -234,6 +235,25 @@ class MasterGame {
     }
     setStatus(status) {
         this.status = status;
+    }
+    /**
+     * Short animations drawn by the front (a shockwave ring...)
+     */
+    addVisualEffect(type, x, y, duration) {
+        this.visualEffects.push({ type, x, y, start: Date.now(), duration });
+    }
+    /**
+     * Running visual effects, with their progress from 0 to 1
+     */
+    getVisualEffects() {
+        const now = Date.now();
+        this.visualEffects = this.visualEffects.filter((effect) => now - effect.start < effect.duration);
+        return this.visualEffects.map((effect) => ({
+            type: effect.type,
+            x: effect.x,
+            y: effect.y,
+            progress: (now - effect.start) / effect.duration
+        }));
     }
     /**
      * Game timers (countdowns, end of round checks) are registered here so that
