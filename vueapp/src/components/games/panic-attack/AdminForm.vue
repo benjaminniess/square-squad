@@ -107,6 +107,43 @@
         No bonus chosen: none will appear.
       </p>
     </div>
+
+    <div class="setting">
+      <div class="setting__label">
+        Obstacles
+        <span class="bonus-picker__links">
+          <button
+            type="button"
+            class="link-btn"
+            @click="setObstacleTypes(allObstacleSlugs)"
+          >
+            All
+          </button>
+        </span>
+      </div>
+      <ul class="bonus-picker">
+        <li v-for="obstacle in obstacleList" :key="obstacle.slug">
+          <button
+            type="button"
+            class="bonus-card"
+            :class="{ 'bonus-card--on': obstacleTypes.includes(obstacle.slug) }"
+            :aria-pressed="obstacleTypes.includes(obstacle.slug)"
+            :data-obstacle="obstacle.slug"
+            @click="toggleObstacle(obstacle.slug)"
+          >
+            <span
+              class="bonus-card__icon bonus-card__icon--obstacle"
+              :style="iconStyle(obstacle)"
+            ></span>
+            <span class="bonus-card__text">
+              <span class="bonus-card__name">{{ obstacle.name }}</span>
+              <span class="bonus-card__desc">{{ obstacle.description }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <p class="bonus-picker__hint">At least one obstacle is needed.</p>
+    </div>
   </div>
 </template>
 
@@ -173,18 +210,57 @@ const BONUS_LIST = [
 
 export const ALL_BONUS_TYPES = BONUS_LIST.map((bonus) => bonus.slug)
 
+// Same slugs as the server obstacles manager, tiles of obstacles.svg
+const OBSTACLE_LIST = [
+  {
+    slug: 'invaders',
+    name: 'Invaders',
+    description: 'Rows of blocks fall from the top.',
+    imgX: 0,
+    imgY: 0
+  },
+  {
+    slug: 'hole',
+    name: 'Wall',
+    description: 'A wall sweeps across: find the gap.',
+    imgX: 100,
+    imgY: 0
+  },
+  {
+    slug: 'press',
+    name: 'Press',
+    description: 'Two walls close in, then open again.',
+    imgX: 200,
+    imgY: 0
+  },
+  {
+    slug: 'balls',
+    name: 'Balls',
+    description: 'Balls fly in from every side.',
+    imgX: 300,
+    imgY: 0
+  }
+]
+
+export const ALL_OBSTACLE_TYPES = OBSTACLE_LIST.map((obstacle) => obstacle.slug)
+
 export default {
   name: 'AdminForm',
   data() {
     return {
       bonusList: BONUS_LIST,
-      allSlugs: ALL_BONUS_TYPES
+      allSlugs: ALL_BONUS_TYPES,
+      obstacleList: OBSTACLE_LIST,
+      allObstacleSlugs: ALL_OBSTACLE_TYPES
     }
   },
   computed: {
     // All of them until the admin changes something
     bonusTypes() {
       return this.$store.state.gameOptions.bonusTypes || ALL_BONUS_TYPES
+    },
+    obstacleTypes() {
+      return this.$store.state.gameOptions.obstacleTypes || ALL_OBSTACLE_TYPES
     },
     roundsNumber() {
       return parseInt(this.$store.state.gameOptions.roundsNumber)
@@ -223,7 +299,21 @@ export default {
         value: [...types]
       })
     },
-    // The bonus tile of the sprite, drawn at 40 px (sprite scaled by 0.4)
+    // The last obstacle stays: a round only ends with obstacles
+    toggleObstacle(slug) {
+      if (!this.obstacleTypes.includes(slug)) {
+        this.setObstacleTypes([...this.obstacleTypes, slug])
+      } else if (this.obstacleTypes.length > 1) {
+        this.setObstacleTypes(this.obstacleTypes.filter((type) => type !== slug))
+      }
+    },
+    setObstacleTypes(types) {
+      this.$store.commit('updateGameOption', {
+        key: 'obstacleTypes',
+        value: [...types]
+      })
+    },
+    // The tile of the sprite, drawn at 40 px (sprite scaled by 0.4)
     iconStyle(bonus) {
       return {
         backgroundPosition: `-${bonus.imgX * 0.4}px -${bonus.imgY * 0.4}px`

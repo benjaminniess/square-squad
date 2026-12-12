@@ -1,5 +1,6 @@
 /**
  * Generates the bonus sprite: vueapp/public/assets/images/bonus.svg
+ * and the obstacles one used in the lobby: obstacles.svg
  *
  *   node scripts/bonus-sprite.mjs
  *
@@ -139,3 +140,48 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="500" vi
 const target = new URL('../vueapp/public/assets/images/bonus.svg', import.meta.url)
 writeFileSync(target, svg)
 console.log('Written', target.pathname)
+
+/**
+ * Obstacles, for the lobby only: 100x100 tiles in a 400x100 sheet
+ *
+ *   x=0 invaders   x=100 hole   x=200 press   x=300 balls
+ *
+ * Red blocks are the obstacle, the small teal square is a player.
+ */
+const player = (x, y) => rect(x, y, 12, 12, C.teal)
+
+const invaders = () =>
+  blocks(['X.X.X', '.....', '.X.X.'], 20, 18, 12, C.red) +
+  rect(47, 58, 6, 10, C.yellow) +
+  rect(43, 66, 14, 4, C.yellow) +
+  player(44, 76)
+
+const hole = () =>
+  rect(44, 10, 12, 30, C.red) +
+  rect(44, 62, 12, 28, C.red) +
+  rect(26, 46, 12, 4, C.yellow) +
+  player(66, 45)
+
+const press = () =>
+  rect(10, 10, 80, 22, C.red) +
+  rect(10, 68, 80, 22, C.red) +
+  rect(47, 34, 6, 6, C.yellow) +
+  rect(47, 60, 6, 6, C.yellow) +
+  player(44, 44)
+
+const ball = (x, y) => blocks(['.X.', 'XXX', '.X.'], x, y, 6, C.red)
+const balls = () =>
+  ball(41, 14) + ball(41, 68) + ball(14, 41) + ball(68, 41) + player(44, 44)
+
+const obstacleTiles = [
+  tile(0, 0, C.red, invaders()),
+  tile(100, 0, C.red, hole()),
+  tile(200, 0, C.red, press()),
+  tile(300, 0, C.red, balls())
+]
+
+const obstaclesSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100" shape-rendering="crispEdges">${obstacleTiles.join('')}</svg>\n`
+
+const obstaclesTarget = new URL('../vueapp/public/assets/images/obstacles.svg', import.meta.url)
+writeFileSync(obstaclesTarget, obstaclesSvg)
+console.log('Written', obstaclesTarget.pathname)

@@ -325,3 +325,14 @@
     line-height: 1.3;
   }
 }
+
+.bonus-card__icon--obstacle {
+  background-image: url('/assets/images/obstacles.svg');
+  background-size: 160px 40px;
+}
+
+.bonus-picker__hint {
+  margin: 8px 0 0;
+  color: color(bottle, null, null, .7);
+  font-size: 1.2rem;
+}

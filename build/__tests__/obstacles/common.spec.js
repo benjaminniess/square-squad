@@ -57,3 +57,40 @@ obstaclesTypes.forEach((obstacleType) => {
         });
     });
 });
+describe('Choosing the obstacles of a game', () => {
+    const ObstaclesManager = require('../../src/managers/obstacles-manager');
+    const fakeGame = {};
+    it('uses every obstacle by default', () => {
+        expect(new ObstaclesManager(fakeGame).getTypes()).toEqual([
+            'invaders',
+            'hole',
+            'press',
+            'balls'
+        ]);
+    });
+    it('only creates the chosen obstacles', () => {
+        const manager = new ObstaclesManager(fakeGame);
+        manager.setTypes(['press', 'unknown']);
+        expect(manager.getTypes()).toEqual(['press']);
+        for (let i = 0; i < 20; i++) {
+            manager.initObstacle();
+        }
+        manager.getObstacles().forEach((obstacle) => {
+            expect(obstacle).toBeInstanceOf(Press);
+        });
+    });
+    it('still creates the 4 balls of a balls obstacle', () => {
+        const manager = new ObstaclesManager(fakeGame);
+        manager.setTypes(['balls']);
+        manager.initObstacle();
+        expect(manager.getObstacles()).toHaveLength(4);
+        manager.getObstacles().forEach((obstacle) => {
+            expect(obstacle).toBeInstanceOf(Ball);
+        });
+    });
+    it('falls back to every obstacle when none is chosen', () => {
+        const manager = new ObstaclesManager(fakeGame);
+        manager.setTypes([]);
+        expect(manager.getTypes()).toHaveLength(4);
+    });
+});

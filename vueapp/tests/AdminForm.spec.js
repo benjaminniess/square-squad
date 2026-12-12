@@ -80,7 +80,7 @@ describe('Panic attack - AdminForm.vue', () => {
   it('shows every bonus as chosen by default, with a description', () => {
     const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
 
-    const cards = wrapper.findAll('.bonus-card')
+    const cards = wrapper.findAll('[data-bonus]')
     expect(cards).toHaveLength(8)
     cards.forEach((card) => {
       expect(card.attributes('aria-pressed')).toBe('true')
@@ -110,5 +110,33 @@ describe('Panic attack - AdminForm.vue', () => {
     const none = wrapper.findAll('.link-btn').find((b) => b.text() === 'None')
     await none.trigger('click')
     expect(mutations.updateGameOption.mock.lastCall[1].value).toEqual([])
+  })
+
+  it('shows the 4 obstacles, all chosen by default', () => {
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+
+    const cards = wrapper.findAll('[data-obstacle]')
+    expect(cards).toHaveLength(4)
+    cards.forEach((card) => {
+      expect(card.attributes('aria-pressed')).toBe('true')
+    })
+  })
+
+  it('removes an obstacle but always keeps the last one', async () => {
+    store.state.gameOptions.obstacleTypes = ['press', 'balls']
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+    mutations.updateGameOption.mockClear()
+
+    await wrapper.find('[data-obstacle="balls"]').trigger('click')
+    expect(mutations.updateGameOption.mock.lastCall[1]).toEqual({
+      key: 'obstacleTypes',
+      value: ['press']
+    })
+
+    store.state.gameOptions.obstacleTypes = ['press']
+    await wrapper.vm.$nextTick()
+    mutations.updateGameOption.mockClear()
+    await wrapper.find('[data-obstacle="press"]').trigger('click')
+    expect(mutations.updateGameOption).not.toHaveBeenCalled()
   })
 })

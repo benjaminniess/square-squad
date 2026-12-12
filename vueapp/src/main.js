@@ -8,7 +8,10 @@ import AboutUs from './components/AboutUs.vue'
 import Room from './components/Room.vue'
 import Rooms from './components/Rooms.vue'
 import Page404 from './components/Page404.vue'
-import { ALL_BONUS_TYPES } from './components/games/panic-attack/AdminForm.vue'
+import {
+  ALL_BONUS_TYPES,
+  ALL_OBSTACLE_TYPES
+} from './components/games/panic-attack/AdminForm.vue'
 import gtag from './gtag'
 import '../assets/sass/main.scss'
 
@@ -54,7 +57,8 @@ function bootVueApp(envData) {
         roundsNumber: 3,
         obstaclesSpeed: 10,
         bonusFrequency: 5,
-        bonusTypes: [...ALL_BONUS_TYPES]
+        bonusTypes: [...ALL_BONUS_TYPES],
+        obstacleTypes: [...ALL_OBSTACLE_TYPES]
       }
     },
     mutations: {

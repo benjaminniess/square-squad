@@ -231,6 +231,15 @@ module.exports = function (app: Application, io: Socket) {
         game.getObstaclesManager().setStartLevel(obstaclesStartSpeed)
         game.setBonusFrequency(bonusFrequency)
 
+        // Obstacles chosen in the lobby (all of them if none or nothing sent)
+        game
+          .getObstaclesManager()
+          .setTypes(
+            Array.isArray(data.obstacleTypes)
+              ? data.obstacleTypes.filter((slug: any) => typeof slug === 'string')
+              : []
+          )
+
         // Bonus chosen in the lobby (all of them if the client sends nothing)
         if (Array.isArray(data.bonusTypes)) {
           game.setBonusTypes(

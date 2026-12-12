@@ -13,6 +13,8 @@ const SimpleHole = require('../entities/obstacles/simple-hole');
 const SpaceInvaders = require('../entities/obstacles/space-invaders');
 const Ball = require('../entities/obstacles/ball');
 const _ = require('lodash');
+// Obstacle slugs the lobby can choose, in the order of their obstacleID
+const ALL_TYPES = ['invaders', 'hole', 'press', 'balls'];
 class ObstaclesManager {
     obstacles;
     level;
@@ -21,6 +23,7 @@ class ObstaclesManager {
     eventEmitter;
     walls;
     startLevel = 1;
+    types = [...ALL_TYPES];
     constructor(game) {
         this.obstacles = [];
         this.level = 0;
@@ -102,6 +105,20 @@ class ObstaclesManager {
         });
         return matchedObstacle;
     }
+    static getAllTypes() {
+        return [...ALL_TYPES];
+    }
+    getTypes() {
+        return this.types;
+    }
+    /**
+     * Chooses which obstacles can appear. Unknown slugs are ignored, and an
+     * empty list means all of them: a round needs obstacles to end
+     */
+    setTypes(types) {
+        const chosen = ALL_TYPES.filter((slug) => types.includes(slug));
+        this.types = chosen.length > 0 ? chosen : [...ALL_TYPES];
+    }
     setStartLevel(level) {
         this.startLevel = level;
     }
@@ -109,7 +126,8 @@ class ObstaclesManager {
         this.level = level;
     }
     initObstacle(params = {}) {
-        let obstacleID = helpers.getRandomInt(1, 5);
+        let slug = this.types[helpers.getRandomInt(0, this.types.length)];
+        let obstacleID = ALL_TYPES.indexOf(slug) + 1;
         if (params.obstacleID) {
             obstacleID = params.obstacleID;
         }
