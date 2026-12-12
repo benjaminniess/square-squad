@@ -17,6 +17,7 @@
               {{ player.nickname }}
               <!--<span v-if="player.isAdmin">[Admin]</span>-->
               <span v-if="player.id == currentPlayer">[You]</span>
+              <span v-if="player.isBot">[Bot]</span>
               <span v-if="player.alive !== true">[Dead]</span>
               <span>[{{ player.score }}]</span>
             </li>
@@ -206,6 +207,45 @@ export default {
           ctx.fillStyle = player.color
           ctx.fill()
           ctx.closePath()
+
+          // Bots: a robot face (two eyes and an antenna)
+          if (player.isBot) {
+            const left = player.x - squareSize / 2
+            const top = player.y - squareSize / 2
+            ctx.fillStyle = '#ffffff'
+            ctx.fillRect(
+              rationalize(left + 6),
+              rationalize(top + 9),
+              rationalize(7),
+              rationalize(7)
+            )
+            ctx.fillRect(
+              rationalize(left + 17),
+              rationalize(top + 9),
+              rationalize(7),
+              rationalize(7)
+            )
+            ctx.fillRect(
+              rationalize(left + 8),
+              rationalize(top + 21),
+              rationalize(14),
+              rationalize(3)
+            )
+            ctx.fillStyle = player.color
+            ctx.fillRect(
+              rationalize(left + 13),
+              rationalize(top - 8),
+              rationalize(4),
+              rationalize(8)
+            )
+            ctx.fillStyle = '#edb035'
+            ctx.fillRect(
+              rationalize(left + 11),
+              rationalize(top - 13),
+              rationalize(8),
+              rationalize(6)
+            )
+          }
 
           if (player.bonus && (!player.bonusBlinking || blinkOn)) {
             ctx.beginPath()

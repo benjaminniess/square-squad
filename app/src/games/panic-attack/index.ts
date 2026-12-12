@@ -177,6 +177,7 @@ class Panick_Attack extends MasterGame {
         })
       })
 
+      this.getBotsManager().update()
       playersManager.processPlayersRequests()
     }
 

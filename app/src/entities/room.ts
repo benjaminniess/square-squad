@@ -171,6 +171,29 @@ class Room {
       }
     })
 
+    // Bots are not sockets: add them from the game
+    game.getBotsManager().getBots().forEach((bot: any) => {
+      let rankingEntry = _.find(globalRanking, { playerID: bot.id })
+      let roundEntry = _.find(currentRoundRanking, { playerID: bot.id })
+      let botSession = {
+        id: bot.id,
+        nickname: bot.nickname,
+        color: bot.color,
+        score:
+          (rankingEntry ? rankingEntry.score : 0) +
+          (roundEntry ? roundEntry.score : 0),
+        alive: playersData[bot.id] && playersData[bot.id].alive,
+        isAdmin: false,
+        isBot: true,
+        weight: bot.weight
+      }
+
+      sessionsInRoom.push(botSession)
+      if (game.getStatus() !== 'playing') {
+        game.getPlayersManager().initPlayer(botSession)
+      }
+    })
+
     sessionsInRoom = _.orderBy(sessionsInRoom, ['score'], ['desc'])
     this.io.in(this.getSlug()).emit('refresh-players', sessionsInRoom)
 

@@ -3,6 +3,7 @@ const { squareSize } = require('../config/main')
 const BonusManager = require('../managers/bonus-manager')
 const ObstaclesManager = require('../managers/obstacles-manager')
 const PlayersManager = require('../managers/players-manager')
+const BotsManager = require('../managers/bots-manager')
 const Matter = require('matter-js')
 const { EventEmitter } = require('events')
 const _ = require('lodash')
@@ -33,6 +34,7 @@ class MasterGame {
   private runner: any
   private obstaclesManager: any
   private playersManager: any
+  private botsManager: any
   private roundNumber: number = 3
   private timers: Set<NodeJS.Timeout> = new Set()
   private visualEffects: any[] = []
@@ -64,6 +66,7 @@ class MasterGame {
     this.runner.unref()
     this.obstaclesManager = new ObstaclesManager(this)
     this.playersManager = new PlayersManager(this)
+    this.botsManager = new BotsManager(this)
 
     Composite.add(this.engine.world, [
       this.getPlayersManager().getComposite(),
@@ -143,6 +146,10 @@ class MasterGame {
 
   getPlayersManager() {
     return this.playersManager
+  }
+
+  getBotsManager() {
+    return this.botsManager
   }
 
   getEventEmmitter() {

@@ -130,6 +130,7 @@ class Panick_Attack extends MasterGame {
                     playersManager.uptadePlayerSingleData(takerID, 'bonus', null);
                 });
             });
+            this.getBotsManager().update();
             playersManager.processPlayersRequests();
         }
         return {

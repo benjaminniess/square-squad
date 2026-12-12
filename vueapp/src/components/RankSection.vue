@@ -31,6 +31,7 @@
           v-bind:style="{ color: rank.color }"
         >
           {{ rank.nickname }} ({{ rank.score }} points)
+          <span v-if="rank.isBot" class="tag tag--bot">Bot</span>
         </li>
       </ul>
       <h3>Global ranking</h3>
@@ -41,6 +42,7 @@
           v-bind:style="{ color: rank.color }"
         >
           {{ rank.nickname }} ({{ rank.score }} points)
+          <span v-if="rank.isBot" class="tag tag--bot">Bot</span>
         </li>
       </ul>
       <button v-if="gameIsOver" class="btn" id="back-button" @click="back">

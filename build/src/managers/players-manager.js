@@ -75,7 +75,10 @@ class PlayersManager {
                 // top speed stays close to the normal one
                 let onIce = this.hasEffect(playerID, 'ice');
                 compositePlayer.frictionAir = onIce ? 0.05 : 0.25;
-                let factor = playerData.speedMultiplicator;
+                // weight: heavier bots, boost: a bot's shoulder check
+                let factor = playerData.speedMultiplicator *
+                    (playerData.weight || 1) *
+                    (playerData.boost || 1);
                 if (onIce) {
                     factor *= 0.25;
                 }
@@ -103,6 +106,9 @@ class PlayersManager {
             bonus: null,
             bonusBlinking: false,
             catchable: true,
+            isBot: !!playerSession.isBot,
+            // Heavier squares push harder (hard bots), at the same speed
+            weight: playerSession.weight || 1,
             // Effects put on the player by others (ice, heavy, fog): how many are
             // running, as two of the same can overlap
             effects: {}
@@ -180,6 +186,7 @@ class PlayersManager {
                 inertia: Infinity,
                 restitution: 2,
                 frictionAir: 0.25,
+                density: 0.001 * (playerData.weight || 1),
                 collisionFilter: this.getDefaultPlayerCollisionFilter()
             });
             Matter.Body.set(body, { gamePlayerID: playerID, customType: 'player' });
@@ -235,6 +242,13 @@ class PlayersManager {
     }
     countPlayers() {
         return _.size(this.playersData);
+    }
+    countHumans() {
+        return _.filter(this.playersData, (data) => !data.isBot).length;
+    }
+    countAliveHumans() {
+        return _.filter(this.playersData, (data) => !data.isBot && data.alive)
+            .length;
     }
     countAlivePlayers() {
         let alive = 0;

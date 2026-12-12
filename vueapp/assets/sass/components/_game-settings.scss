@@ -336,3 +336,47 @@
   color: color(bottle, null, null, .7);
   font-size: 1.2rem;
 }
+
+// Easy / Medium / Hard switch
+.segmented {
+  display: flex;
+  margin-top: 10px;
+  border: 4px solid color(bottle);
+
+  &__btn {
+    flex: 1;
+    padding: 9px 4px 7px;
+    border: 0;
+    background-color: color(white);
+    color: color(elm);
+    font-family: $zen;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    & + & {
+      border-left: 4px solid color(bottle);
+    }
+
+    &:hover {
+      background-color: color(bottle, null, null, .1);
+    }
+
+    &--on,
+    &--on:hover {
+      background-color: color(bottle);
+      color: color(white);
+    }
+
+    &:focus-visible {
+      outline: 3px solid color(flame);
+      outline-offset: -3px;
+    }
+  }
+}
+
+.tag--bot {
+  border-color: #5d6d7e;
+  background-color: #5d6d7e;
+  color: color(white);
+}

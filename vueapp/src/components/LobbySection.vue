@@ -12,6 +12,7 @@
         >
           {{ player.nickname }}
           <span v-if="player.isAdmin" class="tag tag--admin">Admin</span>
+          <span v-if="player.isBot" class="tag tag--bot">Bot</span>
           <span v-if="player.id == currentPlayer" class="tag tag--you"
             >You</span
           >
@@ -74,6 +75,29 @@ export default {
     },
     currentPlayer() {
       return this.$store.state.socketId
+    },
+    // What the admin chose for bots, to show them to everyone in the lobby
+    botsRequest() {
+      const options = this.$store.state.gameOptions
+      if (!this.isAdmin || !options || !this.room.roomSlug) {
+        return null
+      }
+
+      return JSON.stringify({
+        roomSlug: this.room.roomSlug,
+        botsNumber: options.botsNumber,
+        botsLevel: options.botsLevel
+      })
+    }
+  },
+  watch: {
+    botsRequest: {
+      immediate: true,
+      handler(request) {
+        if (request) {
+          this.$store.state.socket.emit('room-bots', JSON.parse(request))
+        }
+      }
     }
   },
   methods: {

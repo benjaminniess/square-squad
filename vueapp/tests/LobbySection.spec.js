@@ -100,3 +100,45 @@ describe('LobbySection.vue', () => {
     expect(wrapper.findComponent({ name: 'AdminForm' }).exists()).toBe(false)
   })
 })
+
+describe('LobbySection.vue bots', () => {
+  function mountLobby(emit, botsNumber) {
+    return shallowMount(LobbySection, {
+      global: {
+        mocks: {
+          $store: {
+            state: {
+              socket: { on: () => {}, emit },
+              socketId: 'admin-id',
+              gameOptions: { botsNumber, botsLevel: 'hard' }
+            }
+          }
+        }
+      },
+      props: {
+        players: [
+          { id: 'admin-id', isAdmin: true, nickname: 'Admin', color: '#f00' },
+          { id: 'bot-1', isBot: true, nickname: 'Bot 1', color: '#5d6d7e' }
+        ],
+        room: { roomSlug: 'room-slug', roomName: 'Room' }
+      }
+    })
+  }
+
+  it('sends the bots settings of the admin to show them to everyone', () => {
+    const emit = vi.fn()
+    mountLobby(emit, '2')
+    expect(emit).toHaveBeenCalledWith('room-bots', {
+      roomSlug: 'room-slug',
+      botsNumber: '2',
+      botsLevel: 'hard'
+    })
+  })
+
+  it('flags bots in the players list', () => {
+    const wrapper = mountLobby(vi.fn(), '1')
+    const items = wrapper.findAll('ul.players-list li')
+    expect(items.at(1).find('.tag--bot').exists()).toBe(true)
+    expect(items.at(0).find('.tag--bot').exists()).toBe(false)
+  })
+})

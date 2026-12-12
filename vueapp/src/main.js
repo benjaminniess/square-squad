@@ -58,7 +58,9 @@ function bootVueApp(envData) {
         obstaclesSpeed: 10,
         bonusFrequency: 5,
         bonusTypes: [...ALL_BONUS_TYPES],
-        obstacleTypes: [...ALL_OBSTACLE_TYPES]
+        obstacleTypes: [...ALL_OBSTACLE_TYPES],
+        botsNumber: 0,
+        botsLevel: 'medium'
       }
     },
     mutations: {

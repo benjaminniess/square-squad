@@ -35,6 +35,59 @@
       </div>
     </div>
 
+    <div class="setting setting--inline">
+      <label class="setting__label" for="botsNumber">Bots</label>
+      <div class="stepper">
+        <button
+          type="button"
+          class="stepper__btn"
+          aria-label="Fewer bots"
+          :disabled="botsNumber <= 0"
+          @click="setOption('botsNumber', botsNumber - 1)"
+        >
+          −
+        </button>
+        <input
+          id="botsNumber"
+          class="stepper__value"
+          type="number"
+          min="0"
+          max="6"
+          :value="botsNumber"
+          @input="updateGameOptions"
+        />
+        <button
+          type="button"
+          class="stepper__btn"
+          aria-label="More bots"
+          :disabled="botsNumber >= 6"
+          @click="setOption('botsNumber', botsNumber + 1)"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <div v-if="botsNumber > 0" class="setting">
+      <div class="setting__label">Bots level</div>
+      <div class="segmented" role="radiogroup" aria-label="Bots level">
+        <button
+          v-for="level in botsLevels"
+          :key="level.slug"
+          type="button"
+          role="radio"
+          class="segmented__btn"
+          :class="{ 'segmented__btn--on': botsLevel === level.slug }"
+          :aria-checked="botsLevel === level.slug"
+          :data-level="level.slug"
+          @click="setOption('botsLevel', level.slug)"
+        >
+          {{ level.name }}
+        </button>
+      </div>
+      <p class="bonus-picker__hint">{{ currentBotsLevel.description }}</p>
+    </div>
+
     <div class="setting">
       <label class="setting__label" for="obstaclesSpeed">
         Obstacles speed
@@ -300,13 +353,43 @@ export default {
       bonusList: BONUS_LIST,
       allSlugs: ALL_BONUS_TYPES,
       obstacleList: OBSTACLE_LIST,
-      allObstacleSlugs: ALL_OBSTACLE_TYPES
+      allObstacleSlugs: ALL_OBSTACLE_TYPES,
+      botsLevels: [
+        {
+          slug: 'easy',
+          name: 'Easy',
+          description: 'Clumsy: they dodge late and never bump into you.'
+        },
+        {
+          slug: 'medium',
+          name: 'Medium',
+          description: 'They dodge well, grab bonus, and may bump you when close.'
+        },
+        {
+          slug: 'hard',
+          name: 'Hard',
+          description:
+            'Quick and sturdy: watch out for shoulder checks up close.'
+        }
+      ]
     }
   },
   computed: {
     // All of them until the admin changes something
     bonusTypes() {
       return this.$store.state.gameOptions.bonusTypes || ALL_BONUS_TYPES
+    },
+    botsNumber() {
+      return parseInt(this.$store.state.gameOptions.botsNumber) || 0
+    },
+    botsLevel() {
+      return this.$store.state.gameOptions.botsLevel || 'medium'
+    },
+    currentBotsLevel() {
+      return (
+        this.botsLevels.find((level) => level.slug === this.botsLevel) ||
+        this.botsLevels[1]
+      )
     },
     obstacleTypes() {
       return this.$store.state.gameOptions.obstacleTypes || ALL_OBSTACLE_TYPES

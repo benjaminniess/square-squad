@@ -139,4 +139,32 @@ describe('Panic attack - AdminForm.vue', () => {
     await wrapper.find('[data-obstacle="press"]').trigger('click')
     expect(mutations.updateGameOption).not.toHaveBeenCalled()
   })
+
+  it('shows the bots level only when there are bots', async () => {
+    store.state.gameOptions.botsNumber = '0'
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+    expect(wrapper.find('[data-level]').exists()).toBe(false)
+
+    store.state.gameOptions.botsNumber = '2'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findAll('[data-level]')).toHaveLength(3)
+  })
+
+  it('changes the number and level of bots', async () => {
+    store.state.gameOptions.botsNumber = '2'
+    store.state.gameOptions.botsLevel = 'medium'
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+
+    await wrapper.find('[aria-label="More bots"]').trigger('click')
+    expect(mutations.updateGameOption.mock.lastCall[1]).toEqual({
+      key: 'botsNumber',
+      value: '3'
+    })
+
+    await wrapper.find('[data-level="hard"]').trigger('click')
+    expect(mutations.updateGameOption.mock.lastCall[1]).toEqual({
+      key: 'botsLevel',
+      value: 'hard'
+    })
+  })
 })

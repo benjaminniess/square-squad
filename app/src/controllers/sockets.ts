@@ -5,6 +5,15 @@ import { Players } from '../helpers/players'
 const validator = require('validator')
 const _ = require('lodash')
 
+/**
+ * Bots chosen in the lobby: from 0 to 6, easy, medium or hard
+ */
+function applyBots(game: any, data: any) {
+  let count = parseInt(data.botsNumber)
+  count = count >= 0 && count <= 6 ? count : 0
+  game.getBotsManager().setBots(count, data.botsLevel)
+}
+
 module.exports = function (app: Application, io: Socket) {
   const rooms = new Rooms().getInstance()
   const players = new Players().getInstance()
@@ -171,6 +180,21 @@ module.exports = function (app: Application, io: Socket) {
       })
     })
 
+    // The admin changes the bots in the lobby: show them to everyone
+    socket.on('room-bots', (data: any) => {
+      let room = rooms.getRoom(data && data.roomSlug)
+      if (
+        !room ||
+        room.getAdminPlayer() !== socket.id ||
+        room.getGame().getStatus() !== 'waiting'
+      ) {
+        return
+      }
+
+      applyBots(room.getGame(), data)
+      room.refreshPlayers()
+    })
+
     // Players are tied to a socket: forget them once it is gone
     socket.on('disconnect', () => {
       players.deletePlayer(socket.id)
@@ -231,6 +255,8 @@ module.exports = function (app: Application, io: Socket) {
         game.getObstaclesManager().setStartLevel(obstaclesStartSpeed)
         game.setBonusFrequency(bonusFrequency)
 
+        applyBots(game, data)
+
         // Obstacles chosen in the lobby (all of them if none or nothing sent)
         game
           .getObstaclesManager()
@@ -290,9 +316,13 @@ module.exports = function (app: Application, io: Socket) {
             let gameTimer: NodeJS.Timeout = game.addTimer(setInterval(function () {
               let countAlive = playersManager.countAlivePlayers()
 
+              // The round also ends when every human is out: no need to
+              // watch bots play on their own
               if (
                 countAlive === 0 ||
-                (countAlive === 1 && playersManager.countPlayers() > 1)
+                (countAlive === 1 && playersManager.countPlayers() > 1) ||
+                (playersManager.countHumans() > 0 &&
+                  playersManager.countAliveHumans() === 0)
               ) {
                 game.clearTimer(gameTimer)
                 if (countAlive) {
