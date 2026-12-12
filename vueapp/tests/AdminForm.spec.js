@@ -112,11 +112,11 @@ describe('Panic attack - AdminForm.vue', () => {
     expect(mutations.updateGameOption.mock.lastCall[1].value).toEqual([])
   })
 
-  it('shows the 4 obstacles, all chosen by default', () => {
+  it('shows the 11 obstacles, all chosen by default', () => {
     const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
 
     const cards = wrapper.findAll('[data-obstacle]')
-    expect(cards).toHaveLength(4)
+    expect(cards).toHaveLength(11)
     cards.forEach((card) => {
       expect(card.attributes('aria-pressed')).toBe('true')
     })

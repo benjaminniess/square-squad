@@ -135,6 +135,7 @@ class Panick_Attack extends MasterGame {
         return {
             players: playersData,
             obstacles: obstacleManager.getObstaclesParts(),
+            warnings: obstacleManager.getObstaclesWarnings(),
             debugBodies: this.getDebugBodies(),
             bonusList: updatedBonus,
             effects: this.getVisualEffects(),

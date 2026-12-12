@@ -5,6 +5,13 @@ const Press = require('../../src/entities/obstacles/press')
 const Ball = require('../../src/entities/obstacles/ball')
 const SimpleHole = require('../../src/entities/obstacles/simple-hole')
 const SpaceInvaders = require('../../src/entities/obstacles/space-invaders')
+const Laser = require('../../src/entities/obstacles/laser')
+const Snake = require('../../src/entities/obstacles/snake')
+const Floor = require('../../src/entities/obstacles/floor')
+const Propeller = require('../../src/entities/obstacles/propeller')
+const Missile = require('../../src/entities/obstacles/missile')
+const Rain = require('../../src/entities/obstacles/rain')
+const Shrink = require('../../src/entities/obstacles/shrink')
 
 const obstaclesTypes = [
   {
@@ -26,7 +33,14 @@ const obstaclesTypes = [
     name: 'Space invaders',
     obj: SpaceInvaders,
     slug: 'space-invader'
-  }
+  },
+  { name: 'Laser', obj: Laser, slug: 'laser' },
+  { name: 'Snake', obj: Snake, slug: 'snake' },
+  { name: 'Floor', obj: Floor, slug: 'floor' },
+  { name: 'Propeller', obj: Propeller, slug: 'propeller' },
+  { name: 'Missile', obj: Missile, slug: 'missile' },
+  { name: 'Rain', obj: Rain, slug: 'rain' },
+  { name: 'Shrink', obj: Shrink, slug: 'shrink' }
 ]
 
 obstaclesTypes.forEach((obstacleType) => {
@@ -76,7 +90,14 @@ describe('Choosing the obstacles of a game', () => {
       'invaders',
       'hole',
       'press',
-      'balls'
+      'balls',
+      'laser',
+      'snake',
+      'floor',
+      'propeller',
+      'missile',
+      'rain',
+      'shrink'
     ])
   })
 
@@ -106,6 +127,6 @@ describe('Choosing the obstacles of a game', () => {
   it('falls back to every obstacle when none is chosen', () => {
     const manager = new ObstaclesManager(fakeGame)
     manager.setTypes([])
-    expect(manager.getTypes()).toHaveLength(4)
+    expect(manager.getTypes()).toHaveLength(11)
   })
 })

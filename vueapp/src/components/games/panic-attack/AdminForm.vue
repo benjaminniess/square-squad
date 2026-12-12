@@ -239,6 +239,55 @@ const OBSTACLE_LIST = [
     description: 'Balls fly in from every side.',
     imgX: 300,
     imgY: 0
+  },
+  {
+    slug: 'laser',
+    name: 'Laser',
+    description: 'Beams flash, then burn: get off the line.',
+    imgX: 0,
+    imgY: 100
+  },
+  {
+    slug: 'snake',
+    name: 'Snake',
+    description: 'A chain of blocks winds across the screen.',
+    imgX: 100,
+    imgY: 100
+  },
+  {
+    slug: 'floor',
+    name: 'Trap floor',
+    description: 'Tiles light up, then become deadly.',
+    imgX: 200,
+    imgY: 100
+  },
+  {
+    slug: 'propeller',
+    name: 'Propeller',
+    description: 'A bar spins faster and faster. Corners are safe.',
+    imgX: 300,
+    imgY: 100
+  },
+  {
+    slug: 'missile',
+    name: 'Missile',
+    description: 'Chases the closest player for a few seconds.',
+    imgX: 0,
+    imgY: 200
+  },
+  {
+    slug: 'rain',
+    name: 'Rain',
+    description: 'Small blocks pour down everywhere.',
+    imgX: 100,
+    imgY: 200
+  },
+  {
+    slug: 'shrink',
+    name: 'Shrink',
+    description: 'The edges close in, then move back.',
+    imgX: 200,
+    imgY: 200
   }
 ]
 

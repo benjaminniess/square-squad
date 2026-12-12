@@ -158,6 +158,25 @@ export default {
         })
       }
 
+      // Where an obstacle is about to become deadly: blinking light red
+      if (data.warnings && data.warnings.length > 0) {
+        ctx.fillStyle = blinkOn
+          ? 'rgba(221, 0, 0, 0.28)'
+          : 'rgba(221, 0, 0, 0.14)'
+        data.warnings.forEach((shape) => {
+          ctx.beginPath()
+          shape.forEach((vertice, i) => {
+            if (i === 0) {
+              ctx.moveTo(rationalize(vertice.x), rationalize(vertice.y))
+            } else {
+              ctx.lineTo(rationalize(vertice.x), rationalize(vertice.y))
+            }
+          })
+          ctx.closePath()
+          ctx.fill()
+        })
+      }
+
       if (data.obstacles) {
         data.obstacles.map((obstacle) => {
           ctx.beginPath()

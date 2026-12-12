@@ -142,9 +142,12 @@ writeFileSync(target, svg)
 console.log('Written', target.pathname)
 
 /**
- * Obstacles, for the lobby only: 100x100 tiles in a 400x100 sheet
+ * Obstacles, for the lobby only: 100x100 tiles in a 400x300 sheet
  *
- *   x=0 invaders   x=100 hole   x=200 press   x=300 balls
+ *            x=0        x=100      x=200      x=300
+ *   y=0      invaders   hole       press      balls
+ *   y=100    laser      snake      floor      propeller
+ *   y=200    missile    rain       shrink
  *
  * Red blocks are the obstacle, the small teal square is a player.
  */
@@ -173,14 +176,75 @@ const ball = (x, y) => blocks(['.X.', 'XXX', '.X.'], x, y, 6, C.red)
 const balls = () =>
   ball(41, 14) + ball(41, 68) + ball(14, 41) + ball(68, 41) + player(44, 44)
 
+// A burning beam, with its warning dashes above
+const laser = () =>
+  rect(10, 44, 80, 12, C.red) +
+  [14, 34, 54, 74].map((x) => rect(x, 28, 12, 4, C.yellow)).join('') +
+  player(44, 70)
+
+// A winding chain of blocks
+const snake = () =>
+  blocks(['XX......', '.X....XX', '.XX..XX.', '..XXXX..'], 14, 24, 9, C.red) +
+  player(70, 72)
+
+// A grid of tiles: deadly (red), about to be (yellow), safe (grey)
+const floor = () => {
+  const colors = [
+    C.red, C.yellow, '#e3e7e8',
+    '#e3e7e8', C.teal, C.red,
+    C.yellow, C.red, '#e3e7e8'
+  ]
+  return colors
+    .map((color, i) => rect(16 + (i % 3) * 24, 16 + Math.floor(i / 3) * 24, 20, 20, color))
+    .join('')
+}
+
+// A bar turning around the center
+const propeller = () =>
+  blocks(['XX.......', '.XX......', '..XX.....', '...XX....', '....X....', '....XX...', '.....XX..', '......XX.', '.......XX'], 14, 14, 8, C.red) +
+  rect(46, 46, 8, 8, C.yellow) +
+  player(70, 16)
+
+// A block chasing a player
+const missile = () =>
+  rect(16, 16, 22, 22, C.red) +
+  rect(44, 44, 6, 6, C.yellow) +
+  rect(55, 55, 6, 6, C.yellow) +
+  player(68, 68)
+
+// Small blocks pouring down
+const rain = () =>
+  [[18, 14], [50, 20], [76, 12], [32, 36], [64, 42], [16, 56], [80, 60], [46, 62]]
+    .map(([x, y]) => rect(x, y, 8, 8, C.red))
+    .join('') + player(44, 78)
+
+// Edges closing in
+const shrink = () =>
+  rect(10, 10, 80, 14, C.red) +
+  rect(10, 76, 80, 14, C.red) +
+  rect(10, 10, 14, 80, C.red) +
+  rect(76, 10, 14, 80, C.red) +
+  rect(47, 28, 6, 8, C.yellow) +
+  rect(47, 64, 6, 8, C.yellow) +
+  rect(28, 47, 8, 6, C.yellow) +
+  rect(64, 47, 8, 6, C.yellow) +
+  player(44, 44)
+
 const obstacleTiles = [
   tile(0, 0, C.red, invaders()),
   tile(100, 0, C.red, hole()),
   tile(200, 0, C.red, press()),
-  tile(300, 0, C.red, balls())
+  tile(300, 0, C.red, balls()),
+  tile(0, 100, C.red, laser()),
+  tile(100, 100, C.red, snake()),
+  tile(200, 100, C.red, floor()),
+  tile(300, 100, C.red, propeller()),
+  tile(0, 200, C.red, missile()),
+  tile(100, 200, C.red, rain()),
+  tile(200, 200, C.red, shrink())
 ]
 
-const obstaclesSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100" shape-rendering="crispEdges">${obstacleTiles.join('')}</svg>\n`
+const obstaclesSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" shape-rendering="crispEdges">${obstacleTiles.join('')}</svg>\n`
 
 const obstaclesTarget = new URL('../vueapp/public/assets/images/obstacles.svg', import.meta.url)
 writeFileSync(obstaclesTarget, obstaclesSvg)

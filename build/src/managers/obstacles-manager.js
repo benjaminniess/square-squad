@@ -12,9 +12,30 @@ const Press = require('../entities/obstacles/press');
 const SimpleHole = require('../entities/obstacles/simple-hole');
 const SpaceInvaders = require('../entities/obstacles/space-invaders');
 const Ball = require('../entities/obstacles/ball');
+const Laser = require('../entities/obstacles/laser');
+const Snake = require('../entities/obstacles/snake');
+const Floor = require('../entities/obstacles/floor');
+const Propeller = require('../entities/obstacles/propeller');
+const Missile = require('../entities/obstacles/missile');
+const Rain = require('../entities/obstacles/rain');
+const Shrink = require('../entities/obstacles/shrink');
 const _ = require('lodash');
-// Obstacle slugs the lobby can choose, in the order of their obstacleID
-const ALL_TYPES = ['invaders', 'hole', 'press', 'balls'];
+// Obstacle slugs the lobby can choose, and their class ("balls" is made of
+// 4 Ball obstacles, see initObstacle)
+const CLASSES = {
+    invaders: SpaceInvaders,
+    hole: SimpleHole,
+    press: Press,
+    balls: Ball,
+    laser: Laser,
+    snake: Snake,
+    floor: Floor,
+    propeller: Propeller,
+    missile: Missile,
+    rain: Rain,
+    shrink: Shrink
+};
+const ALL_TYPES = Object.keys(CLASSES);
 class ObstaclesManager {
     obstacles;
     level;
@@ -126,40 +147,27 @@ class ObstaclesManager {
         this.level = level;
     }
     initObstacle(params = {}) {
-        let slug = this.types[helpers.getRandomInt(0, this.types.length)];
-        let obstacleID = ALL_TYPES.indexOf(slug) + 1;
-        if (params.obstacleID) {
-            obstacleID = params.obstacleID;
-        }
+        let slug = params.obstacleSlug ||
+            this.types[helpers.getRandomInt(0, this.types.length)];
         params.level = this.getDynamicLevel();
-        let newObstacle;
-        switch (obstacleID) {
-            case 1:
-                newObstacle = new SpaceInvaders(params);
-                break;
-            case 2:
-                newObstacle = new SimpleHole(params);
-                break;
-            case 3:
-                newObstacle = new Press(params);
-                break;
-            case 4:
-                if (typeof params.count === 'undefined') {
-                    params.count = 4;
-                }
-                if (params.count > 0) {
-                    newObstacle = new Ball(params);
-                    params.count--;
-                    params.obstacleID = obstacleID;
-                    this.initObstacle(params);
-                }
-                else {
-                    return;
-                }
-                break;
-            default:
-                break;
+        // Some obstacles need the players (a missile chases them)
+        params.game = this.getGame();
+        if (slug === 'balls') {
+            if (typeof params.count === 'undefined') {
+                params.count = 4;
+            }
+            if (params.count <= 0) {
+                return;
+            }
+            this.addObstacle(new Ball(params));
+            params.count--;
+            params.obstacleSlug = slug;
+            this.initObstacle(params);
+            return;
         }
+        this.addObstacle(new CLASSES[slug](params));
+    }
+    addObstacle(newObstacle) {
         newObstacle
             .getEventEmmitter()
             .on('obstaclePartOver', (obstaclePart) => {
@@ -167,6 +175,13 @@ class ObstaclesManager {
         });
         this.obstacles.push(newObstacle);
         Matter.Composite.add(this.getComposite(), newObstacle.getComposite());
+    }
+    getObstaclesWarnings() {
+        let warnings = [];
+        this.getObstacles().forEach((obstacle) => {
+            warnings = warnings.concat(obstacle.getWarnings());
+        });
+        return warnings;
     }
     updateObstacles() {
         _.forEach(this.getObstacles(), (obstacle, obstacleKey) => {

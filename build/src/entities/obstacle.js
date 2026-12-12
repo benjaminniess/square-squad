@@ -58,6 +58,48 @@ class Obstacle {
     isOver() {
         return _.size(this.getBodies()) === 0;
     }
+    /**
+     * Adds a deadly block (a sensor: it kills players but pushes nothing)
+     */
+    addRect(x, y, width, height, extra = {}) {
+        let body = Matter.Bodies.rectangle(x, y, width, height, {
+            frictionAir: 0,
+            collisionFilter: { group: 2 },
+            isSensor: true
+        });
+        Matter.Body.set(body, {
+            customType: 'obstacle',
+            customSubType: this.getSlug(),
+            ...extra
+        });
+        Matter.Composite.add(this.getComposite(), body);
+        return body;
+    }
+    removeBody(body) {
+        Matter.Composite.remove(this.getComposite(), body);
+    }
+    /**
+     * Corners of a rectangle centered on x, y, optionally turned by angle
+     */
+    static rectVertices(x, y, width, height, angle = 0) {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        return [
+            [-width / 2, -height / 2],
+            [width / 2, -height / 2],
+            [width / 2, height / 2],
+            [-width / 2, height / 2]
+        ].map(([dx, dy]) => ({
+            x: x + dx * cos - dy * sin,
+            y: y + dx * sin + dy * cos
+        }));
+    }
+    /**
+     * Shapes drawn as a warning, where the obstacle is about to become deadly
+     */
+    getWarnings() {
+        return [];
+    }
     loop() { }
     onCollisionStart(obstaclePart, bodyB) { }
     onCollisionEnd(obstaclePart, bodyB) { }
