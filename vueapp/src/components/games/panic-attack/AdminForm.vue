@@ -72,13 +72,120 @@
       />
       <div class="range__ends"><span>No bonus</span><span>Lots</span></div>
     </div>
+
+    <div class="setting" :class="{ 'setting--off': bonusFrequency === 0 }">
+      <div class="setting__label">
+        Bonus
+        <span class="bonus-picker__links">
+          <button type="button" class="link-btn" @click="setBonusTypes(allSlugs)">
+            All
+          </button>
+          <button type="button" class="link-btn" @click="setBonusTypes([])">
+            None
+          </button>
+        </span>
+      </div>
+      <ul class="bonus-picker">
+        <li v-for="bonus in bonusList" :key="bonus.slug">
+          <button
+            type="button"
+            class="bonus-card"
+            :class="{ 'bonus-card--on': isEnabled(bonus.slug) }"
+            :aria-pressed="isEnabled(bonus.slug)"
+            :data-bonus="bonus.slug"
+            @click="toggleBonus(bonus.slug)"
+          >
+            <span class="bonus-card__icon" :style="iconStyle(bonus)"></span>
+            <span class="bonus-card__text">
+              <span class="bonus-card__name">{{ bonus.name }}</span>
+              <span class="bonus-card__desc">{{ bonus.description }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <p v-if="bonusTypes.length === 0" class="bonus-picker__empty">
+        No bonus chosen: none will appear.
+      </p>
+    </div>
   </div>
 </template>
 
 <script>
+// Same slugs as the server bonus registry, tiles of the bonus sprite
+const BONUS_LIST = [
+  {
+    slug: 'speed',
+    name: 'Speed',
+    description: 'You move 1.5× faster for 3\u00a0s.',
+    imgX: 0,
+    imgY: 0
+  },
+  {
+    slug: 'shield',
+    name: 'Shield',
+    description: 'Obstacles go through you for 3\u00a0s.',
+    imgX: 100,
+    imgY: 0
+  },
+  {
+    slug: 'points',
+    name: 'Points',
+    description: 'Win or lose 3, 5 or 10 points at once.',
+    imgX: 0,
+    imgY: 100
+  },
+  {
+    slug: 'ice',
+    name: 'Ice',
+    description: 'The others slide around for 4\u00a0s.',
+    imgX: 0,
+    imgY: 300
+  },
+  {
+    slug: 'heavy',
+    name: 'Heavy',
+    description: 'The others move at half speed for 4\u00a0s.',
+    imgX: 100,
+    imgY: 300
+  },
+  {
+    slug: 'fog',
+    name: 'Fog',
+    description: 'The others only see around themselves for 4\u00a0s.',
+    imgX: 200,
+    imgY: 300
+  },
+  {
+    slug: 'shockwave',
+    name: 'Shockwave',
+    description: 'Pushes away the players close to you.',
+    imgX: 0,
+    imgY: 400
+  },
+  {
+    slug: 'mystery',
+    name: 'Mystery',
+    description: 'Turns into one of the other chosen bonus.',
+    imgX: 100,
+    imgY: 400
+  }
+]
+
+export const ALL_BONUS_TYPES = BONUS_LIST.map((bonus) => bonus.slug)
+
 export default {
   name: 'AdminForm',
+  data() {
+    return {
+      bonusList: BONUS_LIST,
+      allSlugs: ALL_BONUS_TYPES
+    }
+  },
   computed: {
+    // All of them until the admin changes something
+    bonusTypes() {
+      return this.$store.state.gameOptions.bonusTypes || ALL_BONUS_TYPES
+    },
     roundsNumber() {
       return parseInt(this.$store.state.gameOptions.roundsNumber)
     },
@@ -99,6 +206,28 @@ export default {
     // Values are sent as strings: the server ignores a numeric 0
     setOption(key, value) {
       this.$store.commit('updateGameOption', { key, value: String(value) })
+    },
+    isEnabled(slug) {
+      return this.bonusTypes.includes(slug)
+    },
+    toggleBonus(slug) {
+      this.setBonusTypes(
+        this.isEnabled(slug)
+          ? this.bonusTypes.filter((type) => type !== slug)
+          : [...this.bonusTypes, slug]
+      )
+    },
+    setBonusTypes(types) {
+      this.$store.commit('updateGameOption', {
+        key: 'bonusTypes',
+        value: [...types]
+      })
+    },
+    // The bonus tile of the sprite, drawn at 40 px (sprite scaled by 0.4)
+    iconStyle(bonus) {
+      return {
+        backgroundPosition: `-${bonus.imgX * 0.4}px -${bonus.imgY * 0.4}px`
+      }
     },
     // How much of the slider track is filled, for the CSS
     fill(value, min, max) {

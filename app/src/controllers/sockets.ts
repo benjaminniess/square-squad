@@ -230,6 +230,13 @@ module.exports = function (app: Application, io: Socket) {
         game.setTotalRounds(roundsNumber)
         game.getObstaclesManager().setStartLevel(obstaclesStartSpeed)
         game.setBonusFrequency(bonusFrequency)
+
+        // Bonus chosen in the lobby (all of them if the client sends nothing)
+        if (Array.isArray(data.bonusTypes)) {
+          game.setBonusTypes(
+            data.bonusTypes.filter((slug: any) => typeof slug === 'string')
+          )
+        }
         game.initGame()
       } else {
         game.initRound()

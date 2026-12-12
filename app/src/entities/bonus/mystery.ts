@@ -13,23 +13,33 @@ class Mystery extends Bonus {
 
   /**
    * Picks a bonus from the registry, using the weights
+   *
+   * @param {string[]} slugs: only pick among these ones (all when empty)
    */
-  static pickBonus() {
+  static pickBonus(slugs: string[] = []) {
     const registry = require('./registry')
-    const total = registry.reduce((sum: number, b: any) => sum + b.weight, 0)
+    let entries = registry.filter((entry: any) => slugs.includes(entry.slug))
+    if (entries.length === 0) {
+      entries = registry
+    }
+
+    const total = entries.reduce((sum: number, b: any) => sum + b.weight, 0)
     let draw = Math.random() * total
-    for (const entry of registry) {
+    for (const entry of entries) {
       draw -= entry.weight
       if (draw < 0) {
         return entry.bonus
       }
     }
 
-    return registry[0].bonus
+    return entries[0].bonus
   }
 
   trigger(playerID: string) {
-    const RealBonus = Mystery.pickBonus()
+    // Becomes one of the bonus chosen for this game
+    const RealBonus = Mystery.pickBonus(
+      this.getGame().getBonusManager().getTypes()
+    )
     const realBonus = new RealBonus({ game: this.getGame() })
 
     // From now on, show the real bonus icon

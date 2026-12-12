@@ -1,6 +1,10 @@
 export {}
 const helpers = require('../helpers/helpers')
 const Mystery = require('../entities/bonus/mystery')
+const registry = require('../entities/bonus/registry')
+
+// Every bonus slug a game can use
+const ALL_TYPES = [...registry.map((entry: any) => entry.slug), 'mystery']
 const _ = require('lodash')
 
 class BonusManager {
@@ -8,6 +12,7 @@ class BonusManager {
   private game: any
   private frequency: number
   private lastBonusTime: any
+  private types: string[] = [...ALL_TYPES]
 
   constructor(game: any) {
     this.bonusList = []
@@ -36,13 +41,29 @@ class BonusManager {
     this.frequency = frequency
   }
 
+  static getAllTypes(): string[] {
+    return [...ALL_TYPES]
+  }
+
+  getTypes() {
+    return this.types
+  }
+
+  /**
+   * Chooses which bonus can appear: unknown slugs are ignored, an empty list
+   * means no bonus at all
+   */
+  setTypes(types: string[]) {
+    this.types = ALL_TYPES.filter((slug: string) => types.includes(slug))
+  }
+
   maybeInitBonus() {
     // Avoid 2 bonus at the same second
     if (this.lastBonusTime && this.lastBonusTime > process.hrtime()[0] - 2) {
       return
     }
 
-    if (this.getFrequency() === 0) {
+    if (this.getFrequency() === 0 || this.types.length === 0) {
       return
     }
 
@@ -55,9 +76,18 @@ class BonusManager {
   initBonus(params: any = {}) {
     params.game = this.getGame()
 
-    // One bonus out of 8 is a mystery box
+    const others = this.types.filter((slug: string) => slug !== 'mystery')
+    const withMystery = this.types.includes('mystery')
+    if (others.length === 0 && !withMystery) {
+      return
+    }
+
+    // One bonus out of 8 is a mystery box (or all of them if it is the only
+    // one chosen)
     const BonusClass =
-      helpers.getRandomInt(1, 9) === 1 ? Mystery : Mystery.pickBonus()
+      withMystery && (others.length === 0 || helpers.getRandomInt(1, 9) === 1)
+        ? Mystery
+        : Mystery.pickBonus(others)
     this.bonusList.push(new BonusClass(params))
   }
 

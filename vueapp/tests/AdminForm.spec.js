@@ -76,4 +76,39 @@ describe('Panic attack - AdminForm.vue', () => {
       })
   })
   
+
+  it('shows every bonus as chosen by default, with a description', () => {
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+
+    const cards = wrapper.findAll('.bonus-card')
+    expect(cards).toHaveLength(8)
+    cards.forEach((card) => {
+      expect(card.attributes('aria-pressed')).toBe('true')
+      expect(card.find('.bonus-card__desc').text()).not.toBe('')
+    })
+  })
+
+  it('removes a bonus from the chosen ones when clicking its card', async () => {
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+
+    await wrapper.find('[data-bonus="fog"]').trigger('click')
+
+    const value = mutations.updateGameOption.mock.lastCall[1]
+    expect(value.key).toBe('bonusTypes')
+    expect(value.value).not.toContain('fog')
+    expect(value.value).toHaveLength(7)
+  })
+
+  it('adds back a bonus and can choose none of them', async () => {
+    store.state.gameOptions.bonusTypes = ['ice']
+    const wrapper = shallowMount(AdminForm, { global: { plugins: [store] } })
+    expect(wrapper.find('[data-bonus="fog"]').attributes('aria-pressed')).toBe('false')
+
+    await wrapper.find('[data-bonus="fog"]').trigger('click')
+    expect(mutations.updateGameOption.mock.lastCall[1].value).toEqual(['ice', 'fog'])
+
+    const none = wrapper.findAll('.link-btn').find((b) => b.text() === 'None')
+    await none.trigger('click')
+    expect(mutations.updateGameOption.mock.lastCall[1].value).toEqual([])
+  })
 })

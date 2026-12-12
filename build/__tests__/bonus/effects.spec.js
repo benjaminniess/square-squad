@@ -138,3 +138,57 @@ describe('Bonus manager', () => {
         game.destroy();
     });
 });
+describe('Choosing the bonus of a game', () => {
+    const Speed = require('../../src/entities/bonus/speed');
+    it('only creates the chosen bonus', () => {
+        const game = newGame();
+        const manager = new BonusManager(game);
+        manager.setTypes(['ice', 'fog', 'unknown']);
+        expect(manager.getTypes()).toEqual(['ice', 'fog']);
+        for (let i = 0; i < 50; i++) {
+            manager.initBonus();
+        }
+        manager.getBonus().forEach((bonus) => {
+            expect([Ice, Fog]).toContain(bonus.constructor);
+        });
+        game.destroy();
+    });
+    it('creates no bonus when none is chosen', () => {
+        const game = newGame();
+        const manager = new BonusManager(game);
+        manager.setTypes([]);
+        manager.initBonus();
+        manager.maybeInitBonus();
+        expect(manager.getBonus()).toHaveLength(0);
+        game.destroy();
+    });
+    it('only creates mystery boxes when it is the only one chosen', () => {
+        const game = newGame();
+        const manager = new BonusManager(game);
+        manager.setTypes(['mystery']);
+        for (let i = 0; i < 20; i++) {
+            manager.initBonus();
+        }
+        manager.getBonus().forEach((bonus) => {
+            expect(bonus).toBeInstanceOf(Mystery);
+        });
+        game.destroy();
+    });
+    it('turns a mystery box into one of the chosen bonus', () => {
+        const game = newGame();
+        game.getBonusManager().setTypes(['speed', 'mystery']);
+        for (let i = 0; i < 20; i++) {
+            const mystery = new Mystery({ game });
+            mystery.trigger('p1');
+            expect(mystery.realBonus).toBeInstanceOf(Speed);
+        }
+        game.destroy();
+    });
+    it('applies the types chosen for the game at each round', () => {
+        const game = newGame();
+        game.setBonusTypes(['heavy']);
+        game.initGame();
+        expect(game.getBonusManager().getTypes()).toEqual(['heavy']);
+        game.destroy();
+    });
+});

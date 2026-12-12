@@ -25,6 +25,7 @@ class MasterGame {
   private lastWinner: any = {}
   private totalRounds: number = 3
   private bonusFrequency: number = 5
+  private bonusTypes: string[] = BonusManager.getAllTypes()
   private bonusManager
   private eventEmitter
   private slug: string = ''
@@ -219,6 +220,7 @@ class MasterGame {
     this.getObstaclesManager().resetObstacles()
 
     this.getBonusManager().setFrequency(this.getBonusFrequency())
+    this.getBonusManager().setTypes(this.getBonusTypes())
     this.getBonusManager().resetBonus()
     this.getEventEmmitter().emit('initRound')
   }
@@ -229,6 +231,14 @@ class MasterGame {
 
   setBonusFrequency(frequency: number) {
     this.bonusFrequency = frequency
+  }
+
+  getBonusTypes() {
+    return this.bonusTypes
+  }
+
+  setBonusTypes(types: string[]) {
+    this.bonusTypes = types
   }
 
   increaseScore() {

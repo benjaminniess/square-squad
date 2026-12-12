@@ -25,6 +25,7 @@ class MasterGame {
     lastWinner = {};
     totalRounds = 3;
     bonusFrequency = 5;
+    bonusTypes = BonusManager.getAllTypes();
     bonusManager;
     eventEmitter;
     slug = '';
@@ -186,6 +187,7 @@ class MasterGame {
         this.lastRoundRanking = [];
         this.getObstaclesManager().resetObstacles();
         this.getBonusManager().setFrequency(this.getBonusFrequency());
+        this.getBonusManager().setTypes(this.getBonusTypes());
         this.getBonusManager().resetBonus();
         this.getEventEmmitter().emit('initRound');
     }
@@ -194,6 +196,12 @@ class MasterGame {
     }
     setBonusFrequency(frequency) {
         this.bonusFrequency = frequency;
+    }
+    getBonusTypes() {
+        return this.bonusTypes;
+    }
+    setBonusTypes(types) {
+        this.bonusTypes = types;
     }
     increaseScore() {
         this.score++;
