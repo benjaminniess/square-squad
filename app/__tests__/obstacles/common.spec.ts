@@ -124,6 +124,23 @@ describe('Choosing the obstacles of a game', () => {
     })
   })
 
+  it('sends each shape with the kind of obstacle it belongs to', () => {
+    const manager = new ObstaclesManager(fakeGame)
+    manager.setTypes(['snake'])
+    manager.initObstacle()
+    const parts = manager.getObstaclesParts()
+    expect(parts.length).toBeGreaterThan(1)
+    parts.forEach((part: any, i: number) => {
+      expect(part.type).toBe('snake')
+      expect(part.index).toBe(i)
+      expect(part.vertices.length).toBeGreaterThanOrEqual(3)
+      expect(part.vertices[0]).toEqual({
+        x: expect.any(Number),
+        y: expect.any(Number)
+      })
+    })
+  })
+
   it('falls back to every obstacle when none is chosen', () => {
     const manager = new ObstaclesManager(fakeGame)
     manager.setTypes([])

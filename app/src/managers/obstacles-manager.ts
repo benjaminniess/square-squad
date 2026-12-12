@@ -131,10 +131,17 @@ class ObstaclesManager {
     this.obstacles = []
   }
 
+  /**
+   * Every deadly shape with the kind of obstacle it belongs to, so that the
+   * screen can draw each family with its own material. "index" is the rank of
+   * the shape in its obstacle (0 is the snake's head).
+   */
   getObstaclesParts() {
-    let parts: any[] = []
-    _.forEach(this.getObstacles(), (obstacle: any, key: string) => {
-      parts = _.concat(parts, obstacle.getVertices())
+    const parts: any[] = []
+    _.forEach(this.getObstacles(), (obstacle: any) => {
+      obstacle.getVertices().forEach((vertices: any[], index: number) => {
+        parts.push({ type: obstacle.getSlug(), index, vertices })
+      })
     })
 
     return parts

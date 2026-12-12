@@ -53,6 +53,7 @@
 <script>
 import Logo from './common/Logo.vue'
 import Joystick from './common/Joystick.vue'
+import { drawObstacles } from '../obstacle-style.js'
 
 export default {
   name: 'GameSection',
@@ -178,22 +179,7 @@ export default {
         })
       }
 
-      if (data.obstacles) {
-        data.obstacles.map((obstacle) => {
-          ctx.beginPath()
-          ctx.fillStyle = '#DD0000'
-          obstacle.map((vertice, i) => {
-            if (i === 0) {
-              ctx.moveTo(rationalize(vertice.x), rationalize(vertice.y))
-            } else {
-              ctx.lineTo(rationalize(vertice.x), rationalize(vertice.y))
-            }
-          })
-
-          ctx.fill()
-          ctx.closePath()
-        })
-      }
+      drawObstacles(ctx, data.obstacles, canvasWidth / 700)
 
       for (const [key, player] of Object.entries(data.players)) {
         if (player.alive) {
